@@ -17,7 +17,7 @@ $(TARGET): $(OBJ)
 	$(NVCC) $(NVCCFLAGS) -o $@ $^
 
 main.o: main.cpp
-	$(CXX) $(CXXFLAGS) -include cuda_runtime.h -c $< -o $@
+	$(CXX) $(CXXFLAGS) -c $< -o $@
 
 %.o: %.cpp
 	$(CXX) $(CXXFLAGS) -c $< -o $@
