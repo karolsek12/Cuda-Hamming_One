@@ -103,6 +103,8 @@ int main(int argc, char* argv[]) {
  	printf("Converting Trie to a GPU friendly Trie on CPU : %f seconds\n",end-start);
 
 
+	SolveGPU(codes,gtrie);
+
 	FreeTrie(gtrie);
 	FreeTrie(trie);
 
