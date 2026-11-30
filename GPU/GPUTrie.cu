@@ -136,7 +136,7 @@ void SolveGPU(Codes* codes, GPUTrie* trie){
     float time;
 
     cudaEventCreate(&start);
-    cudaEventCreate(&stop);
+    cudaEventCreate(&end);
 
     long n = codes->n;
     long l = codes->l;
