@@ -94,6 +94,13 @@ int main(int argc, char* argv[]) {
 		}
 		count /=2;
 		printf("Number of pairs found on CPU : %ld\n",count);
+
+		count = 0;
+		for(int i = 0;i<codes->n;i++){
+			count += codes->pair_count[i];
+		}
+		count /=2;
+		printf("Number of pairs found on CPU : %ld\n",count);
 	}	
 	
 
