@@ -2,7 +2,7 @@ CXX := g++
 NVCC := nvcc
 
 CXXFLAGS := -Wall -Wextra -Wpedantic
-NVCCFLAGS := -Xcompiler "-Wall -Wextra -Wpedantic"
+NVCCFLAGS := -Xcompiler "-Wall -Wextra"
 
 SRC := main.cpp InputReading/inputReading.cpp CPU/CPUTrie.cpp GPU/GPUTrie.cpp
 OBJ := $(SRC:.cpp=.o)
