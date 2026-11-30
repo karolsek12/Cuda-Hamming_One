@@ -14,7 +14,7 @@ TARGET := HammingOne
 all: $(TARGET)
 
 $(TARGET): $(OBJ)
-	$(NVCC) $(NVCCFLAGS) -c $< -o $@
+	$(NVCC) $(NVCCFLAGS) -o $@ $^
 
 main.o: main.cpp
 	$(NVCC) $(NVCCFLAGS) -c $< -o $@
