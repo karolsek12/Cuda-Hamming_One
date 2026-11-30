@@ -76,7 +76,7 @@ __global__ void FindPairsGPU(Codes codes, GPUTrie trie){
     long unsigned int change;
     long id;
     long unsigned int full = (l-1)*SEGMENT_SIZE + codes.remainder;
-    long node_count = trie->node_count;
+    long node_count = trie.node_count;
 
     if(tid >= n){
         return;
@@ -261,13 +261,13 @@ void SolveGPU(Codes* codes, GPUTrie* trie){
         }
     }
 
-    FindPairsGPU<<blocks,threads_per_block>>(d_codes,d_trie);
+    FindPairsGPU<<<blocks,threads_per_block>>>(d_codes,d_trie);
 
     cudaStatus = cudaDeviceSynchronize();
 	if (cudaStatus != cudaSuccess)
 	{
 		fprintf(stderr, "cudaSynchronize error");
-		goto Error;
+		goto ERROR;
 	}
 
 
