@@ -2,7 +2,6 @@
 
 #include "../global.hpp"
 #include "../CPU/CPUTrie.hpp"
-#include <cuda_runtime.h>
 
 #define MAX_THREADS_PER_BLOCK 1024
 
