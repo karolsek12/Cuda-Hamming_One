@@ -1,5 +1,5 @@
 #include <stdio.h>
-#include "CPUTrie.cuh"
+#include "CPUTrie.hpp"
 #include <stdlib.h>
 #include <time.h>
 
