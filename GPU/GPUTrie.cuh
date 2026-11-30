@@ -1,0 +1,23 @@
+#pragma once
+
+#include "../global.hpp"
+#include "../CPU/CPUTrie.hpp"
+
+#define MAX_THREADS_PER_BLOCK 1024
+
+
+struct GPUTrie{
+	long* next;
+    long* id;
+    long node_count;
+};
+
+typedef struct GPUTrie GPUTrie;
+
+GPUTrie* CreateTrieGPU(CPUTrie* trie,long node_count);
+
+void FreeTrie(GPUTrie* trie);
+
+__global__ void FindPairsGPU(Codes codes, GPUTrie trie);
+
+void SolveGPU(Codes* codes, GPUTrie* trie);

@@ -1,0 +1,117 @@
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include "global.hpp"
+#include "InputReading/inputReading.hpp"
+#include <time.h>
+#include "CPU/CPUTrie.hpp"
+#include "GPU/GPUTrie.cuh"
+#include <cuda_runtime.h>
+
+using namespace std;
+
+void usage()
+{
+	fprintf(stderr, "USAGE: HammingOne input_file [-c] [-v]\n");
+	exit(EXIT_FAILURE);
+}
+
+
+int main(int argc, char* argv[]) {
+	
+	FILE *file;
+	int on_which = NOT_SET;
+	int output_type = NOT_SET;
+	Codes* codes;
+	float start,end;
+	long node_count = 0;
+
+	if (argc < 2 || argc >4)
+		usage();
+
+	file = fopen(argv[1], "r");
+
+	if (file == NULL) {
+		ERR("fopen");
+	}
+
+	for (int i = 2;i < argc;i++) {
+
+		if (strcmp(argv[i], "-c") == 0) {
+			if (on_which != NOT_SET) {
+				usage();
+			}
+			else {
+				on_which = ON_BOTH;
+			}
+		}
+		else if (strcmp(argv[i], "-v") == 0) {
+			if (output_type != NOT_SET) {
+				usage();
+			}
+			else {
+				output_type = VERBOSE_OUTPUT;
+			}
+		}
+		else {
+			usage();
+		}
+
+	}
+
+	if (on_which == NOT_SET) {
+		on_which = ON_GPU;
+	}
+
+	if (output_type == NOT_SET) {
+		output_type = NORMAL_OUTPUT;
+	}
+
+	start = (float)clock()/CLOCKS_PER_SEC;
+
+	codes = ReadInput(file);
+
+	end = (float)clock()/CLOCKS_PER_SEC;
+
+	printf("Reading input : %f seconds\n",end-start);
+
+	if (fclose(file)) {
+		ERR("fclose");
+	}
+
+	start = (float)clock()/CLOCKS_PER_SEC;
+    CPUTrie *trie = CreateTrieCPU(codes,&node_count);
+    end = (float)clock()/CLOCKS_PER_SEC;
+    printf("Building Trie on CPU : %f seconds\n",end-start);
+
+
+	
+	if(on_which == ON_BOTH){
+		SolveCPU(codes,trie);
+		long count = 0;
+		for(int i = 0;i<codes->n;i++){
+			count += codes->pair_count[i];
+			codes->pair_count[i] = 0;
+		}
+		count /=2;
+		printf("Number of pairs found on CPU : %ld\n",count);
+	}	
+	
+
+	start = (float)clock()/CLOCKS_PER_SEC;
+	GPUTrie* gtrie = CreateTrieGPU(trie,node_count);
+	end = (float)clock()/CLOCKS_PER_SEC;
+ 	printf("Converting Trie to a GPU friendly Trie on CPU : %f seconds\n",end-start);
+
+
+	FreeTrie(gtrie);
+	FreeTrie(trie);
+
+	free(codes->code);
+	free(codes->pair_count);
+	free(codes->marked_for_deletion);
+	free(codes->count);
+	free(codes);
+
+	return EXIT_SUCCESS;
+}

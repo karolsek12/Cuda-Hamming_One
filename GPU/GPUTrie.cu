@@ -1,0 +1,282 @@
+#include "GPUTrie.cuh"
+#include <stdio.h>
+#include <stdlib.h>
+#include <cuda.h>
+
+
+GPUTrie* CreateTrieGPU(CPUTrie* trie,long node_count){
+
+    GPUTrie *gtrie = (GPUTrie*)malloc(sizeof(GPUTrie));
+    gtrie->next = (long*)malloc(sizeof(long)*node_count*2);
+    gtrie->id = (long*)malloc(sizeof(long)*node_count);
+
+    CPUTrie **queue = (CPUTrie**)malloc(sizeof(CPUTrie*)*node_count);
+    long *ids = (long*)malloc(sizeof(long)*node_count);
+    CPUTrie *cur;
+    long pos;
+    long counter = 0;
+    long pops = 0;
+    long qcount = 0;
+
+    queue[0] = trie;
+    qcount++;
+
+    gtrie->id[0] = -1;
+    gtrie->next[0] = -1;
+    gtrie->next[node_count] = -1;
+    ids[0] = 0;
+    counter++;
+
+    while(qcount >0){
+
+        cur = queue[pops];
+        pos = ids[pops];
+        qcount--;
+        pops++;
+
+        for(int i = 0;i<2;i++){
+            if(cur->next[i] != NULL){
+                queue[pops+qcount] = cur->next[i];
+                ids[pops+qcount] = counter;
+                gtrie->id[counter] = -1;
+                gtrie->next[counter] = -1;
+                gtrie->next[node_count + counter] = -1;
+                gtrie->next[node_count*i + pos] = counter;
+                counter++;
+                qcount++;
+            }
+        }
+
+        if(cur->next[0] == NULL && cur->next[1] == NULL){
+            gtrie->id[pos] = cur->id;
+        }
+
+
+    }
+
+    free(queue);
+    free(ids);
+
+    gtrie->node_count = node_count;
+
+    return gtrie;
+}
+
+__global__ void FindPairsGPU(Codes codes, GPUTrie trie){
+
+    long tid = blockIdx.x * blockDim.x + threadIdx.x;
+    long cur = 0;
+    long n = codes.n;
+    long l = codes.l;
+    long unsigned int r = codes.remainder;
+    long unsigned int bound = SEGMENT_SIZE;
+    long unsigned int num;
+    long unsigned int mask;
+    long unsigned int bit;
+    long unsigned int change;
+    long id;
+    long unsigned int full = (l-1)*SEGMENT_SIZE + codes.remainder;
+    long node_count = trie->node_count;
+
+    if(tid >= n){
+        return;
+    }
+    if(codes.marked_for_deletion[tid])
+        return;
+    
+    for(change = 0;change<full;change++){
+        cur = 0;
+        
+        for(int j = 0;j<l;j++){
+            mask = (long unsigned int)1 << (SEGMENT_SIZE -1);
+            num = codes.code[n*j + tid];
+
+            if(j == l-1){
+                bound = r;
+            }else{
+                bound = SEGMENT_SIZE;
+            }
+
+            for(long unsigned int k = 0;k<bound;k++){
+                bit = num & mask;
+                mask >>=1;
+                bit >>= (SEGMENT_SIZE -k -1);
+
+                if(j*SEGMENT_SIZE +k == change)
+                    bit = 1-bit;
+
+                cur = trie.next[bit*node_count + cur];
+                
+                if(cur == -1){
+                    break;
+                }
+            }
+            
+            if(cur == -1){
+                break;
+            }
+
+            id = trie.id[cur];
+            codes.pair_count[tid]+=codes.count[id];
+        }
+    }       
+
+}
+
+void FreeTrie(GPUTrie* trie){
+    free(trie->next);
+    free(trie->id);
+    free(trie);
+}
+
+void SolveGPU(Codes* codes, GPUTrie* trie){
+
+    long n = codes->n;
+    long l = codes->l;
+    long node_count = trie->node_count;
+    cudaError_t cudaStatus;
+
+    Codes d_codes;
+    GPUTrie d_trie;
+
+    long unsigned int* d_code;
+	long* d_pair_count;
+	long* d_count;
+	long* d_marked_for_deletion;
+
+    long* d_next;
+    long* d_id;
+
+    int threads_per_block;
+    int blocks;
+
+
+    cudaStatus = cudaMalloc(&d_code, sizeof(long unsigned int)*n*l);
+	if (cudaStatus != cudaSuccess)
+	{
+        fprintf(stderr, "cudaMalloc error");
+		goto ERROR;
+	}
+
+    cudaStatus = cudaMemcpy(d_code, codes->code , sizeof(long unsigned int)*n*l,cudaMemcpyHostToDevice);
+    if (cudaStatus != cudaSuccess)
+	{
+        fprintf(stderr,"cudaMemcpy error");
+		goto ERROR;
+	}
+
+    cudaStatus = cudaMalloc(&d_pair_count, sizeof(long)*n);
+	if (cudaStatus != cudaSuccess)
+	{
+        fprintf(stderr, "cudaMalloc error");
+		goto ERROR;
+	}
+
+    cudaStatus = cudaMemcpy(d_pair_count, codes->pair_count , sizeof(long)*n,cudaMemcpyHostToDevice);
+    if (cudaStatus != cudaSuccess)
+	{
+        fprintf(stderr,"cudaMemcpy error");
+		goto ERROR;
+	}
+
+    cudaStatus = cudaMalloc(&d_count, sizeof(long)*n);
+	if (cudaStatus != cudaSuccess)
+	{
+        fprintf(stderr, "cudaMalloc error");
+		goto ERROR;
+	}
+
+    cudaStatus = cudaMemcpy(d_count, codes->count , sizeof(long)*n,cudaMemcpyHostToDevice);
+    if (cudaStatus != cudaSuccess)
+	{
+         fprintf(stderr,"cudaMemcpy error");
+		goto ERROR;
+	}
+
+    cudaStatus = cudaMalloc(&d_marked_for_deletion, sizeof(long)*n);
+	if (cudaStatus != cudaSuccess)
+	{
+        fprintf(stderr, "cudaMalloc error");
+		goto ERROR;
+	}
+
+    cudaStatus = cudaMemcpy(d_marked_for_deletion, codes->marked_for_deletion , sizeof(long)*n,cudaMemcpyHostToDevice);
+    if (cudaStatus != cudaSuccess)
+	{
+        fprintf(stderr,"cudaMemcpy error");
+		goto ERROR;
+	}
+
+    cudaStatus = cudaMalloc(&d_next, sizeof(long)*node_count*2);
+	if (cudaStatus != cudaSuccess)
+	{
+        fprintf(stderr, "cudaMalloc error");
+		goto ERROR;
+	}
+
+    cudaStatus = cudaMemcpy(d_next, trie->next , sizeof(long)*node_count*2,cudaMemcpyHostToDevice);
+    if (cudaStatus != cudaSuccess)
+	{
+        fprintf(stderr,"cudaMemcpy error");
+		goto ERROR;
+	}
+
+    cudaStatus = cudaMalloc(&d_id, sizeof(long)*node_count);
+	if (cudaStatus != cudaSuccess)
+	{
+        fprintf(stderr, "cudaMalloc error");
+		goto ERROR;
+	}
+
+    cudaStatus = cudaMemcpy(d_id, trie->id, sizeof(long)*node_count,cudaMemcpyHostToDevice);
+    if (cudaStatus != cudaSuccess)
+	{
+        fprintf(stderr,"cudaMemcpy error");
+		goto ERROR;
+	}
+
+
+    d_trie.next = d_next;
+    d_trie.id = d_id;
+    d_trie.node_count = node_count;
+
+    d_codes.code = d_code;
+    d_codes.pair_count = d_pair_count;
+    d_codes.count = d_count;
+    d_codes.marked_for_deletion = d_marked_for_deletion;
+    d_codes.n = n;
+    d_codes.l = l;
+    d_codes.remainder = codes->remainder;
+
+    if(n <= MAX_THREADS_PER_BLOCK){
+        blocks = 1;
+        threads_per_block = n;
+    }else{
+
+        threads_per_block = MAX_THREADS_PER_BLOCK;
+        if(n%MAX_THREADS_PER_BLOCK == 0){
+            blocks = n/MAX_THREADS_PER_BLOCK;
+        }else{
+            blocks = n/MAX_THREADS_PER_BLOCK +1;
+        }
+    }
+
+    FindPairsGPU<<blocks,threads_per_block>>(d_codes,d_trie);
+
+    cudaStatus = cudaDeviceSynchronize();
+	if (cudaStatus != cudaSuccess)
+	{
+		fprintf(stderr, "cudaSynchronize error");
+		goto Error;
+	}
+
+
+    ERROR:
+        cudaFree(d_next);
+        cudaFree(d_id);
+        cudaFree(d_code);
+        cudaFree(d_pair_count);
+        cudaFree(d_count);
+        cudaFree(d_marked_for_deletion);
+
+}

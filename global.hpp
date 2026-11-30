@@ -1,0 +1,29 @@
+#pragma once
+
+#define NOT_SET -1
+
+#define ON_GPU 0
+#define ON_BOTH 1
+
+#define NORMAL_OUTPUT 0
+#define VERBOSE_OUTPUT 1
+
+#define SEGMENT_SIZE (sizeof(long unsigned int)*8)
+
+
+#define ERR(source) (perror(source), fprintf(stderr, "%s:%d\n", __FILE__, __LINE__), exit(EXIT_FAILURE))
+
+
+
+struct Codes {
+	long unsigned int* code;
+	long* pair_count;
+	long* count;
+	long* marked_for_deletion;
+	long n;
+	long l;
+	long remainder;
+
+};
+
+typedef struct Codes Codes;

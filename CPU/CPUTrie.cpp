@@ -1,0 +1,158 @@
+#include <stdio.h>
+#include "CPUTrie.cuh"
+#include <stdlib.h>
+#include <time.h>
+
+CPUTrie* MallocNode(long* node_count){
+    CPUTrie *node = (CPUTrie*)malloc(sizeof(CPUTrie));
+
+    if(node == NULL){
+        ERR("malloc");
+    }
+
+    node->next[0] = NULL;
+    node->next[1] = NULL;
+    node->id = -1;
+    (*node_count)++;
+
+    return node;
+}
+
+CPUTrie* CreateTrieCPU(Codes* codes,long* node_count){
+
+    CPUTrie *trie = MallocNode(node_count);
+    trie->id = -1;
+    CPUTrie *cur;
+    int n = codes->n;
+    int l = codes->l;
+    long unsigned int r = codes->remainder;
+    long unsigned int bound = SEGMENT_SIZE;
+    long unsigned int num;
+    long unsigned int mask;
+    long unsigned int bit;
+    
+    for(int i = 0;i<n;i++){
+        cur = trie;
+        for(int j = 0;j<l;j++){
+            mask = (long)1 << (SEGMENT_SIZE -1);
+            num = codes->code[n*j + i];
+
+            if(j == l-1){
+                bound = r;
+            }else{
+                bound = SEGMENT_SIZE;
+            }
+            for(long unsigned int k = 0;k<bound;k++){
+                bit = num & mask;
+                mask >>=1;
+                bit >>= (SEGMENT_SIZE -k -1);
+                if(cur->next[bit] == NULL){
+                    cur->next[bit] = MallocNode(node_count);
+                }
+                cur = cur->next[bit];
+                
+            }
+            
+        }
+        if(cur->id != -1){
+            codes->marked_for_deletion[cur->id]=1;
+            codes->count[i] += codes->count[cur->id];  
+
+        }else{
+            codes->count[i] = 1;
+        }
+
+        cur->id = i; 
+    }
+
+    
+    return trie;
+}
+
+void FindPairsCPU(Codes* codes,CPUTrie* trie){
+
+    long n = codes->n;
+    long l = codes->l;
+    CPUTrie *cur;
+    long unsigned int r = codes->remainder;
+    long unsigned int bound = SEGMENT_SIZE;
+    long unsigned int num;
+    long unsigned int mask;
+    long unsigned int bit;
+    long unsigned int change;
+    long id;
+    long unsigned int full = (l-1)*SEGMENT_SIZE + codes->remainder;
+
+    
+
+    for(int i = 0;i<n;i++){
+        
+        if(codes->marked_for_deletion[i])
+            continue;
+
+        for(change = 0;change<full;change++){
+            cur = trie;
+        
+            for(int j = 0;j<l;j++){
+                mask = (long unsigned int)1 << (SEGMENT_SIZE -1);
+                num = codes->code[n*j + i];
+
+                if(j == l-1){
+                    bound = r;
+                }else{
+                    bound = SEGMENT_SIZE;
+                }
+
+                for(long unsigned int k = 0;k<bound;k++){
+                    bit = num & mask;
+                    mask >>=1;
+                    bit >>= (SEGMENT_SIZE -k -1);
+
+                    if(j*SEGMENT_SIZE +k == change)
+                        bit = 1-bit;
+
+                    cur = cur->next[bit];
+                
+                    if(cur == NULL){
+                        break;
+                    }
+                }
+            
+                if(cur == NULL)
+                    break;
+            }
+
+            if(cur != NULL){
+                id = cur->id;
+                codes->pair_count[id]+= codes->count[i];
+            }
+        }       
+    }
+}
+
+void FreeTrie(CPUTrie* trie){
+
+    if(trie->next[0] != NULL){
+        FreeTrie(trie->next[0]);
+    }
+
+    if(trie->next[1] != NULL){
+        FreeTrie(trie->next[1]);
+    }
+
+    free(trie);
+}
+
+void SolveCPU(Codes* codes, CPUTrie* trie){
+
+    float start,end;
+    
+    start = (float)clock()/CLOCKS_PER_SEC;
+    FindPairsCPU(codes,trie);
+    end = (float)clock()/CLOCKS_PER_SEC;
+
+    printf("Finding pairs on CPU : %f seconds\n",end-start);
+    
+}
+
+
