@@ -131,6 +131,13 @@ void FreeTrie(GPUTrie* trie){
 
 void SolveGPU(Codes* codes, GPUTrie* trie){
 
+    cudaEvent_t start;
+    cudaEvent_t end;
+    float time;
+
+    cudaEventCreate(&start);
+    cudaEventCreate(&stop);
+
     long n = codes->n;
     long l = codes->l;
     long node_count = trie->node_count;
@@ -151,6 +158,7 @@ void SolveGPU(Codes* codes, GPUTrie* trie){
     int blocks;
 
 
+    cudaEventRecord(start, 0);
     cudaStatus = cudaMalloc(&d_code, sizeof(long unsigned int)*n*l);
 	if (cudaStatus != cudaSuccess)
 	{
@@ -234,7 +242,13 @@ void SolveGPU(Codes* codes, GPUTrie* trie){
         fprintf(stderr,"cudaMemcpy error");
 		goto ERROR;
 	}
+    cudaEventRecord(end, 0);
 
+    cudaEventSynchronize(end);
+
+    cudaEventElapsedTime(&time, start, end);
+
+    printf("Copying data from host to defice: %f seconds\n",time/1000.0);
 
     d_trie.next = d_next;
     d_trie.id = d_id;
