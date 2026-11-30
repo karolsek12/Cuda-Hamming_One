@@ -281,7 +281,7 @@ void SolveGPU(Codes* codes, GPUTrie* trie){
     cudaEventSynchronize(end);
 
     cudaEventElapsedTime(&time, start, end);
-     printf("Finding pairs on GPU : %f seconds\n",time/1000.0);
+    printf("Finding pairs on GPU : %f seconds\n",time/1000.0);
 
     cudaStatus = cudaDeviceSynchronize();
 	if (cudaStatus != cudaSuccess)
@@ -289,6 +289,21 @@ void SolveGPU(Codes* codes, GPUTrie* trie){
 		fprintf(stderr, "cudaSynchronize error");
 		goto ERROR;
 	}
+
+    cudaStatus = cudaMemcpy(codes->pair_count, c_codes.pair_count, sizeof(long)*node_count,cudaMemcpyDeviceToHost);
+    if (cudaStatus != cudaSuccess)
+	{
+        fprintf(stderr,"cudaMemcpy error");
+		goto ERROR;
+	}
+
+    long count = 0;
+	for(int i = 0;i<codes->n;i++){
+		count += codes->pair_count[i];
+	}
+	count /=2;
+	printf("Number of pairs found on GPU : %ld\n",count);
+
 
 
     ERROR:
