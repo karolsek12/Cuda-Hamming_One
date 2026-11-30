@@ -248,7 +248,7 @@ void SolveGPU(Codes* codes, GPUTrie* trie){
 
     cudaEventElapsedTime(&time, start, end);
 
-    printf("Copying data from host to defice: %f seconds\n",time/1000.0);
+    printf("Copying data from host to device: %f seconds\n",time/1000.0);
 
     d_trie.next = d_next;
     d_trie.id = d_id;
@@ -275,7 +275,13 @@ void SolveGPU(Codes* codes, GPUTrie* trie){
         }
     }
 
+    cudaEventRecord(start, 0);
     FindPairsGPU<<<blocks,threads_per_block>>>(d_codes,d_trie);
+    cudaEventRecord(end, 0);
+    cudaEventSynchronize(end);
+
+    cudaEventElapsedTime(&time, start, end);
+     printf("Finding pairs on GPU : %f seconds\n",time/1000.0);
 
     cudaStatus = cudaDeviceSynchronize();
 	if (cudaStatus != cudaSuccess)
