@@ -14,10 +14,10 @@ TARGET := HammingOne
 all: $(TARGET)
 
 $(TARGET): $(OBJ)
-	$(NVCC) $(NVCCFLAGS) -o $@ $^
+	$(CXX) $(CXXFLAGS) -c $< -o $@
 
 main.o: main.cpp
-	$(NVCC) $(NVCCFLAGS) -x cu -c $< -o $@
+	$(CXX) $(CXXFLAGS) -c $< -o $@
 
 %.o: %.cpp
 	$(CXX) $(CXXFLAGS) -c $< -o $@
