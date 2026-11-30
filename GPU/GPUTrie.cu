@@ -157,6 +157,8 @@ void SolveGPU(Codes* codes, GPUTrie* trie){
     int threads_per_block;
     int blocks;
 
+    long count = 0;
+
 
     cudaEventRecord(start, 0);
     cudaStatus = cudaMalloc(&d_code, sizeof(long unsigned int)*n*l);
@@ -290,14 +292,13 @@ void SolveGPU(Codes* codes, GPUTrie* trie){
 		goto ERROR;
 	}
 
-    cudaStatus = cudaMemcpy(codes->pair_count, c_codes.pair_count, sizeof(long)*node_count,cudaMemcpyDeviceToHost);
+    cudaStatus = cudaMemcpy(codes->pair_count, d_codes.pair_count, sizeof(long)*node_count,cudaMemcpyDeviceToHost);
     if (cudaStatus != cudaSuccess)
 	{
         fprintf(stderr,"cudaMemcpy error");
 		goto ERROR;
 	}
 
-    long count = 0;
 	for(int i = 0;i<codes->n;i++){
 		count += codes->pair_count[i];
 	}
