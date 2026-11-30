@@ -17,7 +17,7 @@ $(TARGET): $(OBJ)
 	$(NVCC) $(NVCCFLAGS) -o $@ $^
 
 main.o: main.cpp
-	$(CXX) $(CXXFLAGS) -c $< -o $@
+	$(NVCC) $(NVCCFLAGS) -x cu -c $< -o $@
 
 %.o: %.cpp
 	$(CXX) $(CXXFLAGS) -c $< -o $@

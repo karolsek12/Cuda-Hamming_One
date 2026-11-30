@@ -6,7 +6,7 @@
 #include <time.h>
 #include "CPU/CPUTrie.hpp"
 #include "GPU/GPUTrie.cuh"
-#include <cuda.h>
+#include <cuda_runtime.h>
 
 using namespace std;
 
