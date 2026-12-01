@@ -1,2 +1,2 @@
 #!/bin/bash
-./HammingOne ./tests/test3.dat
+./HammingOne ./tests/test3.dat -v
