@@ -89,7 +89,7 @@ int main(int argc, char* argv[]) {
 	
 	if(on_which == ON_BOTH){
 
-		log_pairs = output_type == VERBOSE;
+		log_pairs = output_type == VERBOSE_OUTPUT;
 		SolveCPU(codes,trie,log_pairs);		
 		if(log_pairs){
 			OutputVerbose(codes);
