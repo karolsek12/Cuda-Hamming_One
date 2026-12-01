@@ -4,6 +4,7 @@
 #include <cuda.h>
 #include "../Verbose/verbose.hpp"
 #include <thrust/reduce.h>
+#include <thrust.h>
 
 GPUTrie* CreateTrieGPU(CPUTrie* trie,long node_count){
 
@@ -373,7 +374,7 @@ void SolveGPU(Codes* codes, GPUTrie* trie,bool log_pairs){
     }
     
     
-    count = thrust::reduce(thrust::device,d_pair_count, d_pair_count + n, (long long) 0, thrust::plus<long long>());
+    count = thrust::reduce(thrust::device,d_pair_count, d_pair_count + n, (long long)0);
 	count /=2;
 
 	printf("Number of pairs found on GPU : %lld\n",count);
