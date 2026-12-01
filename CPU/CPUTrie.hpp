@@ -11,12 +11,12 @@ typedef struct CPUTrie CPUTrie;
 
 CPUTrie* CreateTrieCPU(Codes* codes,long* node_count);
 
-void FindPairsCPU(Codes* codes,CPUTrie* trie);
+void FindPairsCPU(Codes* codes,CPUTrie* trie,bool log_pairs);
 
-void FreeTrieCPU(CPUTrie* trie);
-
-void SolveCPU(Codes* codes, CPUTrie* trie);
+void SolveCPU(Codes* codes, CPUTrie* trie,bool log_pairs);
 
 CPUTrie* MallocNode(long* node_count);
 
 void FreeTrie(CPUTrie* trie);
+
+void WipePairs(Codes* codes);

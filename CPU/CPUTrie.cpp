@@ -2,6 +2,7 @@
 #include "CPUTrie.hpp"
 #include <stdlib.h>
 #include <time.h>
+#include <type_traits>
 
 CPUTrie* MallocNode(long* node_count){
     CPUTrie *node = (CPUTrie*)malloc(sizeof(CPUTrie));
@@ -69,6 +70,7 @@ CPUTrie* CreateTrieCPU(Codes* codes,long* node_count){
     return trie;
 }
 
+template <bool log_pairs>
 void FindPairsCPU(Codes* codes,CPUTrie* trie){
 
     long n = codes->n;
@@ -82,8 +84,6 @@ void FindPairsCPU(Codes* codes,CPUTrie* trie){
     long unsigned int change;
     long id;
     long unsigned int full = (l-1)*SEGMENT_SIZE + codes->remainder;
-
-    
 
     for(int i = 0;i<n;i++){
         
@@ -125,6 +125,11 @@ void FindPairsCPU(Codes* codes,CPUTrie* trie){
             if(cur != NULL){
                 id = cur->id;
                 codes->pair_count[id]+= codes->count[i];
+                if(log_pairs){
+                    codes->pair_id[n*codes->next_pair_pos + id] = i;
+                    codes->next_pair_pos[id]++;
+                }
+                
             }
         }       
     }
@@ -143,16 +148,30 @@ void FreeTrie(CPUTrie* trie){
     free(trie);
 }
 
-void SolveCPU(Codes* codes, CPUTrie* trie){
+void SolveCPU(Codes* codes, CPUTrie* trie,bool log_pairs){
 
     float start,end;
+    long count = 0;
     
     start = (float)clock()/CLOCKS_PER_SEC;
     FindPairsCPU(codes,trie);
     end = (float)clock()/CLOCKS_PER_SEC;
 
     printf("Finding pairs on CPU : %f seconds\n",end-start);
-    
+	for(int i = 0;i<codes->n;i++){
+		count += codes->pair_count[i];
+	}
+	count /=2;
+	printf("Number of pairs found on CPU : %ld\n",count);
+
 }
 
+void WipePairs(Codes* codes){
+
+    for(int i = 0;i<codes->n;i++){
+		codes->pair_count[i] = 0;
+        codes->next_pair_pos[i] = 0;
+	}
+
+}
 

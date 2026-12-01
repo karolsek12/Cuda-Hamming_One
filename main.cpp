@@ -6,6 +6,7 @@
 #include <time.h>
 #include "CPU/CPUTrie.hpp"
 #include "GPU/GPUTrie.cuh"
+#include "Verbose/verbose.cpp"
 
 using namespace std;
 
@@ -24,6 +25,7 @@ int main(int argc, char* argv[]) {
 	Codes* codes;
 	float start,end;
 	long node_count = 0;
+	bool log_pairs
 
 	if (argc < 2 || argc >4)
 		usage();
@@ -86,23 +88,14 @@ int main(int argc, char* argv[]) {
 
 	
 	if(on_which == ON_BOTH){
-		SolveCPU(codes,trie);
-		long count = 0;
-		for(int i = 0;i<codes->n;i++){
-			count += codes->pair_count[i];
-			codes->pair_count[i] = 0;
-		}
-		count /=2;
-		printf("Number of pairs found on CPU : %ld\n",count);
 
-		count = 0;
-		for(int i = 0;i<codes->n;i++){
-			count += codes->pair_count[i];
+		log_pairs = output_type == VERBOSE;
+		SolveCPU(codes,trie,log_pairs);		
+		if(log_pairs){
+			OutputVerbose(codes);
 		}
-		count /=2;
-		printf("Number of pairs found on CPU : %ld\n",count);
-	}	
-	
+		WipePairs(codes);
+	}
 
 	start = (float)clock()/CLOCKS_PER_SEC;
 	GPUTrie* gtrie = CreateTrieGPU(trie,node_count);

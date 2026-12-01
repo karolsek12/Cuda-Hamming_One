@@ -20,6 +20,8 @@ struct Codes {
 	long* pair_count;
 	long* count;
 	long* marked_for_deletion;
+	long* pair_id;
+	long* next_pair_pos;
 	long n;
 	long l;
 	long remainder;
