@@ -89,8 +89,6 @@ int main(int argc, char* argv[]) {
 	if(on_which == ON_BOTH)
 		SolveCPU(codes,trie,log_pairs);	
 		
-	
-
 	start = (float)clock()/CLOCKS_PER_SEC;
 	GPUTrie* gtrie = CreateTrieGPU(trie,node_count);
 	end = (float)clock()/CLOCKS_PER_SEC;
