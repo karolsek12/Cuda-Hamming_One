@@ -58,7 +58,7 @@ void OutputVerbose(Codes* codes){
         if(amount> 0){
             for(long j = 0;j<amount && saved < PAIRS_TO_SHOW;j++){
                 pairs[2*saved] = i;
-                pairs[2*saved+1] = codes->pair_id[j];
+                pairs[2*saved+1] = codes->pair_id[n*j + i];
                 saved++;
             }
         }

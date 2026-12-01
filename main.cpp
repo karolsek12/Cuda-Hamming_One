@@ -6,7 +6,7 @@
 #include <time.h>
 #include "CPU/CPUTrie.hpp"
 #include "GPU/GPUTrie.cuh"
-#include "Verbose/verbose.cpp"
+#include "Verbose/verbose.hpp"
 
 using namespace std;
 
