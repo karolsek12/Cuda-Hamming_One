@@ -6,7 +6,6 @@
 #include <time.h>
 #include "CPU/CPUTrie.hpp"
 #include "GPU/GPUTrie.cuh"
-#include "Verbose/verbose.hpp"
 
 using namespace std;
 
@@ -85,25 +84,19 @@ int main(int argc, char* argv[]) {
     end = (float)clock()/CLOCKS_PER_SEC;
     printf("Building Trie on CPU : %f seconds\n",end-start);
 
-
+	log_pairs = output_type == VERBOSE_OUTPUT;
 	
-	if(on_which == ON_BOTH){
-
-		log_pairs = output_type == VERBOSE_OUTPUT;
-		SolveCPU(codes,trie,log_pairs);		
-		if(log_pairs){
-			OutputVerbose(codes);
-		}
-		WipePairs(codes);
-	}
+	if(on_which == ON_BOTH)
+		SolveCPU(codes,trie,log_pairs);	
+		
+	
 
 	start = (float)clock()/CLOCKS_PER_SEC;
 	GPUTrie* gtrie = CreateTrieGPU(trie,node_count);
 	end = (float)clock()/CLOCKS_PER_SEC;
  	printf("Converting Trie to a GPU friendly Trie on CPU : %f seconds\n",end-start);
 
-
-	SolveGPU(codes,gtrie);
+	SolveGPU(codes,gtrie,log_pairs);
 
 	FreeTrie(gtrie);
 	FreeTrie(trie);
@@ -112,6 +105,8 @@ int main(int argc, char* argv[]) {
 	free(codes->pair_count);
 	free(codes->marked_for_deletion);
 	free(codes->count);
+	free(codes->pair_id);
+	free(codes->next_pair_pos);
 	free(codes);
 
 	return EXIT_SUCCESS;

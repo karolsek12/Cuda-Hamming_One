@@ -3,6 +3,7 @@
 #include <stdlib.h>
 #include <time.h>
 #include <type_traits>
+#include "Verbose/verbose.hpp"
 
 CPUTrie* MallocNode(long* node_count){
     CPUTrie *node = (CPUTrie*)malloc(sizeof(CPUTrie));
@@ -166,6 +167,11 @@ void SolveCPU(Codes* codes, CPUTrie* trie,bool log_pairs){
 	}
 	count /=2;
 	printf("Number of pairs found on CPU : %ld\n",count);
+
+    if(log_pairs)
+        OutputVerbose(codes);
+
+    WipePairs(codes);
 
 }
 

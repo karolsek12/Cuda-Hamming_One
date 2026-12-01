@@ -21,4 +21,4 @@ void FreeTrie(GPUTrie* trie);
 
 __global__ void FindPairsGPU(Codes codes, GPUTrie trie);
 
-void SolveGPU(Codes* codes, GPUTrie* trie);
+void SolveGPU(Codes* codes, GPUTrie* trie, bool log_pairs);
