@@ -7,16 +7,18 @@ void PrintBinary(Codes* codes, long id){
     long n = codes->n;
     long l = codes->l;
     long r = codes->remainder;
-    long mask;
-    long bound;
-    long bit;
+    long unsigned int bound = SEGMENT_SIZE;
+    long unsigned int num;
+    long unsigned int mask;
+    long unsigned int bit;
+
 
     for(long i = 0;i<l;i++){
 
         mask = (long)1 << (SEGMENT_SIZE -1);
         num = codes->code[n*i + id];
 
-        if(j == l-1){
+        if(i == l-1){
             bound = r;
         }else{
             bound = SEGMENT_SIZE;
@@ -33,7 +35,7 @@ void PrintBinary(Codes* codes, long id){
 }
 
 void OutputPair(Codes* codes, long id1, long id2,long pair_num){
-    
+
     printf("Pair %ld:\n",pair_num);
     PrintBinary(codes,id1);
     printf("\n");
@@ -46,7 +48,6 @@ void OutputPair(Codes* codes, long id1, long id2,long pair_num){
 void OutputVerbose(Codes* codes){
 
     long n = codes->n;
-    long l = codes->l;
     long pairs[2*PAIRS_TO_SHOW];
     long saved = 0;
     long amount;
@@ -66,7 +67,7 @@ void OutputVerbose(Codes* codes){
     printf("Printing %d pairs found\n",PAIRS_TO_SHOW);
     printf("####################\n");
     for(long i = 0;i<saved;i++){
-        OutputPair(Codes*, pairs[2*i],pairs[2*i+1],i);
+        OutputPair(codes, pairs[2*i],pairs[2*i+1],i);
     }
     printf("####################\n");
 }

@@ -25,7 +25,7 @@ int main(int argc, char* argv[]) {
 	Codes* codes;
 	float start,end;
 	long node_count = 0;
-	bool log_pairs
+	bool log_pairs;
 
 	if (argc < 2 || argc >4)
 		usage();
