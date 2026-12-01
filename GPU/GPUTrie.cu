@@ -327,6 +327,12 @@ void SolveGPU(Codes* codes, GPUTrie* trie,bool log_pairs){
     cudaEventRecord(end, 0);
     cudaEventSynchronize(end);
 
+    cudaStatus= cudaGetLastError();
+    if(cudaStatus != cudaSuccess){
+        fprintf(stderr, "kernel error");
+		goto ERROR;
+    }
+
     cudaEventElapsedTime(&time, start, end);
     printf("Finding pairs on GPU : %f seconds\n",time/1000.0);
 
