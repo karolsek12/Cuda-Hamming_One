@@ -377,7 +377,7 @@ void SolveGPU(Codes* codes, GPUTrie* trie,bool log_pairs){
 		count += codes->pair_count[i];
 	}
 	count /=2;
-	printf("Number of pairs found on GPU : %ld\n",count);
+	printf("Number of pairs found on GPU : %lld\n",count);
 
 
     if(log_pairs)

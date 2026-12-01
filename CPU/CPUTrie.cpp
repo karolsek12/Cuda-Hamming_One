@@ -166,7 +166,7 @@ void SolveCPU(Codes* codes, CPUTrie* trie,bool log_pairs){
 		count += codes->pair_count[i];
 	}
 	count /=2;
-	printf("Number of pairs found on CPU : %ld\n",count);
+	printf("Number of pairs found on CPU : %lld\n",count);
 
     if(log_pairs)
         OutputVerbose(codes);
