@@ -2,7 +2,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <cuda.h>
-#include "Verbose/verbose.hpp"
+#include "../Verbose/verbose.hpp"
 
 GPUTrie* CreateTrieGPU(CPUTrie* trie,long node_count){
 

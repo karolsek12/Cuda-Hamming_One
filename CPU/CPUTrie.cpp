@@ -3,7 +3,7 @@
 #include <stdlib.h>
 #include <time.h>
 #include <type_traits>
-#include "Verbose/verbose.hpp"
+#include "../Verbose/verbose.hpp"
 
 CPUTrie* MallocNode(long* node_count){
     CPUTrie *node = (CPUTrie*)malloc(sizeof(CPUTrie));
