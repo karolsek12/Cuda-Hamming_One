@@ -154,7 +154,10 @@ void SolveCPU(Codes* codes, CPUTrie* trie,bool log_pairs){
     long count = 0;
     
     start = (float)clock()/CLOCKS_PER_SEC;
-    FindPairsCPU<log_pairs>(codes,trie);
+    if(log_pairs)
+        FindPairsCPU<true>(codes,trie);
+    else
+        FindPairsCPU<false>(codes,trie);
     end = (float)clock()/CLOCKS_PER_SEC;
 
     printf("Finding pairs on CPU : %f seconds\n",end-start);
