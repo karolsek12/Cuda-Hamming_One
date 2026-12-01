@@ -250,7 +250,7 @@ void SolveGPU(Codes* codes, GPUTrie* trie,bool log_pairs){
 	    }
 
         for(int i = 0;i<n;i++){
-            printf("%ld\b",codes->next_pair_pos[i]);
+            printf("%ld\n",codes->next_pair_pos[i]);
         }
     }
 
