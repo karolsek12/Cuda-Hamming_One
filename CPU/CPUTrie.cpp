@@ -126,7 +126,7 @@ void FindPairsCPU(Codes* codes,CPUTrie* trie){
                 id = cur->id;
                 codes->pair_count[id]+= codes->count[i];
                 if(log_pairs){
-                    codes->pair_id[n*codes->next_pair_pos + id] = i;
+                    codes->pair_id[n*codes->next_pair_pos[id] + id] = i;
                     codes->next_pair_pos[id]++;
                 }
                 
@@ -154,7 +154,7 @@ void SolveCPU(Codes* codes, CPUTrie* trie,bool log_pairs){
     long count = 0;
     
     start = (float)clock()/CLOCKS_PER_SEC;
-    FindPairsCPU(codes,trie);
+    FindPairsCPU<log_pairs>(codes,trie);
     end = (float)clock()/CLOCKS_PER_SEC;
 
     printf("Finding pairs on CPU : %f seconds\n",end-start);
