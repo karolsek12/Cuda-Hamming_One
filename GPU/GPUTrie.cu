@@ -241,6 +241,13 @@ void SolveGPU(Codes* codes, GPUTrie* trie,bool log_pairs){
             fprintf(stderr, "cudaMalloc error");
 		    goto ERROR;
 	    }
+
+        cudaStatus = cudaMemcpy(d_next_pair_pos, codes->next_pair_pos , sizeof(long)*n,cudaMemcpyHostToDevice);
+        if (cudaStatus != cudaSuccess)
+	    {
+            fprintf(stderr,"cudaMemcpy error");
+		    goto ERROR;
+	    }
     }
 
     cudaStatus = cudaMalloc(&d_next, sizeof(long)*node_count*2);
