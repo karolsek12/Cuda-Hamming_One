@@ -121,11 +121,13 @@ __global__ void FindPairsGPU(Codes codes, GPUTrie trie){
 
         if(cur != -1){
             id = trie.id[cur];
-            codes.pair_count[tid]+=codes.count[id];
+            codes.pair_count[tid]+=codes.count[id]; 
 
             if(log_pairs){
-                codes.pair_id[n*codes.next_pair_pos[tid] + tid] = id;
-                codes.next_pair_pos[tid]++;
+                if(codes.next_pair_pos[tid] < PAIRS_TO_SHOWS){
+                    codes.pair_id[n*codes.next_pair_pos[tid] + tid] = id;
+                    codes.next_pair_pos[tid]++;
+                }       
             }
         }
          
@@ -203,7 +205,7 @@ void SolveGPU(Codes* codes, GPUTrie* trie,bool log_pairs){
 
     if(log_pairs){
 
-        cudaStatus = cudaMalloc(&d_pair_id, sizeof(long)*n*l*SEGMENT_SIZE);
+        cudaStatus = cudaMalloc(&d_pair_id, sizeof(long)*n*PAIRS_TO_SHOW);
 	    if (cudaStatus != cudaSuccess)
 	    {
             fprintf(stderr, "cudaMalloc error");
@@ -356,7 +358,7 @@ void SolveGPU(Codes* codes, GPUTrie* trie,bool log_pairs){
 	}
 
     if(log_pairs){
-        cudaStatus = cudaMemcpy(codes->pair_id, d_codes.pair_id, sizeof(long)*n*l*SEGMENT_SIZE,cudaMemcpyDeviceToHost);
+        cudaStatus = cudaMemcpy(codes->pair_id, d_codes.pair_id, sizeof(long)*n*PAIRS_TO_SHOW,cudaMemcpyDeviceToHost);
         if (cudaStatus != cudaSuccess)
 	    {
             fprintf(stderr,"cudaMemcpy error");

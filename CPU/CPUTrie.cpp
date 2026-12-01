@@ -127,8 +127,10 @@ void FindPairsCPU(Codes* codes,CPUTrie* trie){
                 id = cur->id;
                 codes->pair_count[id]+= codes->count[i];
                 if(log_pairs){
-                    codes->pair_id[n*codes->next_pair_pos[id] + id] = i;
-                    codes->next_pair_pos[id]++;
+                    if(codes->next_pair_pos[id] < PAIRS_TO_SHOW){
+                        codes->pair_id[n*codes->next_pair_pos[id] + id] = i;
+                        codes->next_pair_pos[id]++;
+                    }                 
                 }
                 
             }

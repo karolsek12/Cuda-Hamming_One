@@ -9,7 +9,7 @@
 #define VERBOSE_OUTPUT 1
 
 #define SEGMENT_SIZE (sizeof(long unsigned int)*8)
-
+#define PAIRS_TO_SHOW 10
 
 #define ERR(source) (perror(source), fprintf(stderr, "%s:%d\n", __FILE__, __LINE__), exit(EXIT_FAILURE))
 

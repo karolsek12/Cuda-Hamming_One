@@ -63,7 +63,7 @@ Codes *ReadInput(FILE* input){
     codes->count = (long*)malloc(sizeof(long)*n);
     if(codes->count == NULL)
         ERR("malloc");
-    codes->pair_id = (long*)malloc(sizeof(long)*n*l*SEGMENT_SIZE);
+    codes->pair_id = (long*)malloc(sizeof(long)*n*PAIRS_TO_SHOW);
     if(codes->pair_id == NULL)
         ERR("malloc");
     codes->next_pair_pos = (long*)malloc(sizeof(long)*n);
