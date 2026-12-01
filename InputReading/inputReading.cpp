@@ -52,11 +52,23 @@ Codes *ReadInput(FILE* input){
     codes->remainder = remainder;
 
     codes->code = (long unsigned int*)malloc(sizeof(long unsigned int)*real_l*n);
+    if(codes->code == NULL)
+        ERR("malloc");
     codes->pair_count = (long*)malloc(sizeof(long)*n);
+    if(codes->pair_count == NULL)
+        ERR("malloc");
     codes->marked_for_deletion = (long*)malloc(sizeof(long)*n);
+    if(codes->marked_for_deletion == NULL)
+        ERR("malloc");
     codes->count = (long*)malloc(sizeof(long)*n);
-    codes->pair_id = (long*)malloc(sizeof(long)*n*SEGMENT_SIZE);
+    if(codes->count == NULL)
+        ERR("malloc");
+    codes->pair_id = (long*)malloc(sizeof(long)*n*l*SEGMENT_SIZE);
+    if(codes->pair_id == NULL)
+        ERR("malloc");
     codes->next_pair_pos = (long*)malloc(sizeof(long)*n);
+    if(codes->next_pair_pos == NULL)
+        ERR("malloc");
 
     if(codes->code == NULL)
         ERR("malloc");
@@ -74,6 +86,8 @@ Codes *ReadInput(FILE* input){
     for(int i = 0;i<n;i++){
         
         codes->next_pair_pos[i] = 0;
+        codes->pair_count[i] = 0;
+        codes->marked_for_deletion[i] = 0;
 
         if(fseek(input,2,SEEK_CUR))
             ERR("fseek");
