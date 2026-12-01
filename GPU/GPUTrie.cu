@@ -124,7 +124,7 @@ __global__ void FindPairsGPU(Codes codes, GPUTrie trie){
             codes.pair_count[tid]+=codes.count[id]; 
 
             if(log_pairs){
-                if(codes.next_pair_pos[tid] < PAIRS_TO_SHOWS){
+                if(codes.next_pair_pos[tid] < PAIRS_TO_SHOW){
                     codes.pair_id[n*codes.next_pair_pos[tid] + tid] = id;
                     codes.next_pair_pos[tid]++;
                 }       
