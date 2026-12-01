@@ -235,7 +235,7 @@ void SolveGPU(Codes* codes, GPUTrie* trie,bool log_pairs){
 		    goto ERROR;
 	    }
 
-        cudaStatus = cudaMemcpy(d_pair_id, codes->paird_id , sizeof(long)*n*l,cudaMemcpyHostToDevice);
+        cudaStatus = cudaMemcpy(d_pair_id, codes->pair_id , sizeof(long)*n*l,cudaMemcpyHostToDevice);
         if (cudaStatus != cudaSuccess)
 	    {
             fprintf(stderr,"cudaMemcpy error");
@@ -365,7 +365,7 @@ void SolveGPU(Codes* codes, GPUTrie* trie,bool log_pairs){
 		    goto ERROR;
 	    }
     }
-    cudaEventRecord(stop, 0);
+    cudaEventRecord(end, 0);
     cudaEventSynchronize(end);
     cudaEventElapsedTime(&time, start, end);
     printf("Copying data from device to host : %f seconds\n",time/1000.0);
