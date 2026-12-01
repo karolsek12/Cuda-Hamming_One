@@ -379,8 +379,8 @@ void SolveGPU(Codes* codes, GPUTrie* trie,bool log_pairs){
 
     ERROR:
 
-        cudaEventDestroy(&start);
-        cudaEventDestroy(&end);
+        cudaEventDestroy(start);
+        cudaEventDestroy(end);
 
         if(log_pairs){
             cudaFree(d_pair_id);
