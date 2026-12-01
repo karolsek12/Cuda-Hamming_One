@@ -152,7 +152,7 @@ void FreeTrie(CPUTrie* trie){
 void SolveCPU(Codes* codes, CPUTrie* trie,bool log_pairs){
 
     float start,end;
-    long count = 0;
+    long long count = 0;
     
     start = (float)clock()/CLOCKS_PER_SEC;
     if(log_pairs)

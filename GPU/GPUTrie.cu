@@ -166,7 +166,7 @@ void SolveGPU(Codes* codes, GPUTrie* trie,bool log_pairs){
     int threads_per_block;
     int blocks;
 
-    long count = 0;
+    long long count = 0;
 
 
    
