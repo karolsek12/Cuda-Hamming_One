@@ -19,6 +19,7 @@ GPUTrie* CreateTrieGPU(CPUTrie* trie,long node_count);
 
 void FreeTrie(GPUTrie* trie);
 
+template <bool log_pairs>
 __global__ void FindPairsGPU(Codes codes, GPUTrie trie);
 
 void SolveGPU(Codes* codes, GPUTrie* trie, bool log_pairs);

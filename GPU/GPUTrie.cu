@@ -169,18 +169,11 @@ void SolveGPU(Codes* codes, GPUTrie* trie,bool log_pairs){
     long count = 0;
 
 
-    cudaEventRecord(start, 0);
+   
     cudaStatus = cudaMalloc(&d_code, sizeof(long unsigned int)*n*l);
 	if (cudaStatus != cudaSuccess)
 	{
         fprintf(stderr, "cudaMalloc error");
-		goto ERROR;
-	}
-
-    cudaStatus = cudaMemcpy(d_code, codes->code , sizeof(long unsigned int)*n*l,cudaMemcpyHostToDevice);
-    if (cudaStatus != cudaSuccess)
-	{
-        fprintf(stderr,"cudaMemcpy error");
 		goto ERROR;
 	}
 
@@ -191,13 +184,6 @@ void SolveGPU(Codes* codes, GPUTrie* trie,bool log_pairs){
 		goto ERROR;
 	}
 
-    cudaStatus = cudaMemcpy(d_pair_count, codes->pair_count , sizeof(long)*n,cudaMemcpyHostToDevice);
-    if (cudaStatus != cudaSuccess)
-	{
-        fprintf(stderr,"cudaMemcpy error");
-		goto ERROR;
-	}
-
     cudaStatus = cudaMalloc(&d_count, sizeof(long)*n);
 	if (cudaStatus != cudaSuccess)
 	{
@@ -205,24 +191,10 @@ void SolveGPU(Codes* codes, GPUTrie* trie,bool log_pairs){
 		goto ERROR;
 	}
 
-    cudaStatus = cudaMemcpy(d_count, codes->count , sizeof(long)*n,cudaMemcpyHostToDevice);
-    if (cudaStatus != cudaSuccess)
-	{
-         fprintf(stderr,"cudaMemcpy error");
-		goto ERROR;
-	}
-
     cudaStatus = cudaMalloc(&d_marked_for_deletion, sizeof(long)*n);
 	if (cudaStatus != cudaSuccess)
 	{
         fprintf(stderr, "cudaMalloc error");
-		goto ERROR;
-	}
-
-    cudaStatus = cudaMemcpy(d_marked_for_deletion, codes->marked_for_deletion , sizeof(long)*n,cudaMemcpyHostToDevice);
-    if (cudaStatus != cudaSuccess)
-	{
-        fprintf(stderr,"cudaMemcpy error");
 		goto ERROR;
 	}
 
@@ -242,12 +214,7 @@ void SolveGPU(Codes* codes, GPUTrie* trie,bool log_pairs){
 		    goto ERROR;
 	    }
 
-        cudaStatus = cudaMemcpy(d_next_pair_pos, codes->next_pair_pos , sizeof(long)*n,cudaMemcpyHostToDevice);
-        if (cudaStatus != cudaSuccess)
-	    {
-            fprintf(stderr,"cudaMemcpy error");
-		    goto ERROR;
-	    }
+        
     }
 
     cudaStatus = cudaMalloc(&d_next, sizeof(long)*node_count*2);
@@ -256,18 +223,57 @@ void SolveGPU(Codes* codes, GPUTrie* trie,bool log_pairs){
         fprintf(stderr, "cudaMalloc error");
 		goto ERROR;
 	}
+    
+    cudaStatus = cudaMalloc(&d_id, sizeof(long)*node_count);
+	if (cudaStatus != cudaSuccess)
+	{
+        fprintf(stderr, "cudaMalloc error");
+		goto ERROR;
+	}
 
-    cudaStatus = cudaMemcpy(d_next, trie->next , sizeof(long)*node_count*2,cudaMemcpyHostToDevice);
+    cudaEventRecord(start, 0);
+    cudaStatus = cudaMemcpy(d_code, codes->code , sizeof(long unsigned int)*n*l,cudaMemcpyHostToDevice);
     if (cudaStatus != cudaSuccess)
 	{
         fprintf(stderr,"cudaMemcpy error");
 		goto ERROR;
 	}
 
-    cudaStatus = cudaMalloc(&d_id, sizeof(long)*node_count);
-	if (cudaStatus != cudaSuccess)
+
+    cudaStatus = cudaMemcpy(d_pair_count, codes->pair_count , sizeof(long)*n,cudaMemcpyHostToDevice);
+    if (cudaStatus != cudaSuccess)
 	{
-        fprintf(stderr, "cudaMalloc error");
+        fprintf(stderr,"cudaMemcpy error");
+		goto ERROR;
+	}
+
+    cudaStatus = cudaMemcpy(d_count, codes->count , sizeof(long)*n,cudaMemcpyHostToDevice);
+    if (cudaStatus != cudaSuccess)
+	{
+         fprintf(stderr,"cudaMemcpy error");
+		goto ERROR;
+	}
+
+    cudaStatus = cudaMemcpy(d_marked_for_deletion, codes->marked_for_deletion , sizeof(long)*n,cudaMemcpyHostToDevice);
+    if (cudaStatus != cudaSuccess)
+	{
+        fprintf(stderr,"cudaMemcpy error");
+		goto ERROR;
+	}
+
+    if(log_pairs){
+        cudaStatus = cudaMemcpy(d_next_pair_pos, codes->next_pair_pos , sizeof(long)*n,cudaMemcpyHostToDevice);
+        if (cudaStatus != cudaSuccess)
+	    {
+            fprintf(stderr,"cudaMemcpy error");
+		    goto ERROR;
+	    }
+    }
+
+    cudaStatus = cudaMemcpy(d_next, trie->next , sizeof(long)*node_count*2,cudaMemcpyHostToDevice);
+    if (cudaStatus != cudaSuccess)
+	{
+        fprintf(stderr,"cudaMemcpy error");
 		goto ERROR;
 	}
 
@@ -372,6 +378,9 @@ void SolveGPU(Codes* codes, GPUTrie* trie,bool log_pairs){
         OutputVerbose(codes);
 
     ERROR:
+
+        cudaEventDestroy(&start);
+        cudaEventDestroy(&end);
 
         if(log_pairs){
             cudaFree(d_pair_id);
