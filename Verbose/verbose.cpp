@@ -36,7 +36,7 @@ void PrintBinary(Codes* codes, long id){
 
 void OutputPair(Codes* codes, long id1, long id2,long pair_num){
 
-    printf("Pair %ld:\n",pair_num+1,id1,id2);
+    printf("Pair %ld:\n",pair_num+1);
     PrintBinary(codes,id1);
     printf("\n");
     PrintBinary(codes,id2);
