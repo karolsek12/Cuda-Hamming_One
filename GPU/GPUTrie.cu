@@ -3,6 +3,7 @@
 #include <stdlib.h>
 #include <cuda.h>
 #include "../Verbose/verbose.hpp"
+#include <thrust/reduce.h
 
 GPUTrie* CreateTrieGPU(CPUTrie* trie,long node_count){
 
@@ -348,16 +349,8 @@ void SolveGPU(Codes* codes, GPUTrie* trie,bool log_pairs){
 		goto ERROR;
 	}
 
-
-    cudaEventRecord(start, 0);
-    cudaStatus = cudaMemcpy(codes->pair_count, d_codes.pair_count, sizeof(long)*n,cudaMemcpyDeviceToHost);
-    if (cudaStatus != cudaSuccess)
-	{
-        fprintf(stderr,"cudaMemcpy error");
-		goto ERROR;
-	}
-
     if(log_pairs){
+        cudaEventRecord(start, 0);
         cudaStatus = cudaMemcpy(codes->pair_id, d_codes.pair_id, sizeof(long)*n*PAIRS_TO_SHOW,cudaMemcpyDeviceToHost);
         if (cudaStatus != cudaSuccess)
 	    {
@@ -371,17 +364,18 @@ void SolveGPU(Codes* codes, GPUTrie* trie,bool log_pairs){
             fprintf(stderr,"cudaMemcpy error");
 		    goto ERROR;
 	    }
+
+
+        cudaEventRecord(end, 0);
+        cudaEventSynchronize(end);
+        cudaEventElapsedTime(&time, start, end);
+        printf("Copying data from device to host : %f seconds\n",time/1000.0);
     }
-    cudaEventRecord(end, 0);
-    cudaEventSynchronize(end);
-    cudaEventElapsedTime(&time, start, end);
-    printf("Copying data from device to host : %f seconds\n",time/1000.0);
-
-
-	for(int i = 0;i<n;i++){
-		count += codes->pair_count[i];
-	}
+    
+    
+    count = thrust::reduce(thrust::device,d_pair_count, d_pair_count + n, (long long) 0, thrust::plus<long long>());
 	count /=2;
+
 	printf("Number of pairs found on GPU : %lld\n",count);
 
 
