@@ -55,7 +55,7 @@ Codes *ReadInput(FILE* input){
     codes->pair_count = (long*)malloc(sizeof(long)*n);
     codes->marked_for_deletion = (long*)malloc(sizeof(long)*n);
     codes->count = (long*)malloc(sizeof(long)*n);
-    codes->pair_id = (long*)malloc(sizeof(long)*n*l);
+    codes->pair_id = (long*)malloc(sizeof(long)*n*SEGMENT_SIZE);
     codes->next_pair_pos = (long*)malloc(sizeof(long)*n);
 
     if(codes->code == NULL)
