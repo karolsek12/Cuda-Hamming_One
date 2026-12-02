@@ -7,18 +7,25 @@
 #include <thrust/execution_policy.h>
 
 GPUTrie* CreateTrieGPU(CPUTrie* trie,long node_count){
+    //funkcja tworzaca strukture opisana w GPUTrie.cuh, bazujac na drzewie stworzonym na cpu
+    //jest to po prostu BFS po drzewie cpu
+    //dzieki BFS mozemy latwo zapisac drzewo w postaci ciaglej tablicy
+    //taka struktura jest o wiele bardziej wydajna niz struktura posiadajaca pointery do kolejnych struktur
 
     GPUTrie *gtrie = (GPUTrie*)malloc(sizeof(GPUTrie));
     gtrie->next = (long*)malloc(sizeof(long)*node_count*2);
     gtrie->id = (long*)malloc(sizeof(long)*node_count);
 
-    CPUTrie **queue = (CPUTrie**)malloc(sizeof(CPUTrie*)*node_count);
-    long *ids = (long*)malloc(sizeof(long)*node_count);
-    CPUTrie *cur;
-    long pos;
-    long counter = 0;
-    long pops = 0;
-    long qcount = 0;
+    CPUTrie **queue = (CPUTrie**)malloc(sizeof(CPUTrie*)*node_count); // kolejka wierzcholkow
+    long *ids = (long*)malloc(sizeof(long)*node_count); //kolejka id wierzcholkow
+    CPUTrie *cur; // wierzcholek ostatnio wyjety z kolejki
+    long pos; // id ostatnio wyjety z kolejki ids
+    long counter = 0; //licznik nadajacy znalezionym wierzcholkom ich id
+    long pops = 0; //ilosc elementow wyjetych z kolejki
+    long qcount = 0; //ilosc elementow aktualnie w kolejce
+
+    //kolejka nie 'przesuwa' elementow, jesli jakis element zostal dodany do kolejki to juz tam zostaje
+    //pozycja 'glowy' kolejki jest wyliczana na podstawie pops i qcount
 
     queue[0] = trie;
     qcount++;
@@ -50,7 +57,7 @@ GPUTrie* CreateTrieGPU(CPUTrie* trie,long node_count){
         }
 
         if(cur->next[0] == NULL && cur->next[1] == NULL){
-            gtrie->id[pos] = cur->id;
+            gtrie->id[pos] = cur->id; //zapis id do liscia
         }
 
 
@@ -67,6 +74,22 @@ GPUTrie* CreateTrieGPU(CPUTrie* trie,long node_count){
 template <bool log_pairs>
 __global__ void FindPairsGPU(Codes codes, GPUTrie trie){
 
+    //kernel jest wykonywany dla n watkow, n - ilosc kodow
+
+    //kernel przechodzi przez drzewo trie, wybierajac wierzcholki odpowiadajace kodowi
+    //w pewnym momencie zmienia trase, jesli reszta trasy trafi na jakis lisc, oznacza to ze znalezlismy pare
+    //lisc posiada id kodu, dzieki temu latwo zapisac znaleziona pare
+
+    //w dokumentacji wstepnej sposob zmiany trasy byl bardzo prymitywny, wykonywany dla kazdego mozliwego znaku
+    //w tym kernelu trasa jest zmieniana tylko gdy w kodzie znaleziono 1
+    //dzieki takiemu podejsciu kazda para zostanie znaleziona tylko raz
+    
+    //w kolejnych iteracjach sciezka jest odtwarzana na podstawie poprzedniej podrozy
+    //np. jesli w iteracji k, sciezka 'zmienila trase' na i-tej pozycji to w iteracji k+1 sciezka zaczyna sie od i-1 pozycji
+
+    //w dokumentacji wstepnej byl opisany pomysl wykonywania kernela dla kazdej pary n i k, gdzie k to moment zmiany trasy
+    //powodowaloby to jednak kolizje w zapisie, implementacja dla samego n nie ma takiego problemu
+
     long tid = blockIdx.x * blockDim.x + threadIdx.x;
     long cur = 0;
     long n = codes.n;
@@ -76,27 +99,28 @@ __global__ void FindPairsGPU(Codes codes, GPUTrie trie){
     long long unsigned num;
     long long unsigned mask;
     long long unsigned bit;
-    int ones = 0;
+    long ones = 0;
     long id;
     long node_count = trie.node_count;
     long long unsigned start_mask = (long long unsigned)1 << (SEGMENT_SIZE -1);
-    long cached_path = 0;
-    int segment_start = 0;
-    int bit_start = 0;
-    bool changed_path;
-    bool first_iter;
-    bool skip_first;
+    long cached_path = 0; //id zapisanego ostatniego wierzcholka z poprzedniej iteracji przed 'zmiana trasy'
+    long segment_start = 0; //pozycja segmentu kodu, liczona od najbardziej znaczacego bitu 
+    long bit_start = 0;// pozycja w segmencie, liczona od najbardziej znaczacego bitu
+    bool changed_path; // czy w danej iteracji juz zmieniono trase
+    bool first_iter; 
+    bool skip_first;// w kolejnych iteracjach nalezy pominac pierwsze znalezionie 1, w p.p. kazda trasa bylaby taka sama
     long unsigned int k;
 
 
     if(tid >= n){
         return;
     }
-    if(codes.marked_for_deletion[tid])
+    if(codes.marked_for_deletion[tid]) // omijamy duplikaty
         return;
 
-    for(int i = 0;i<l;i++){
-        ones += __popcll(codes.code[n*i+ tid]);
+    for(long i = 0;i<l;i++){
+        ones += __popcll(codes.code[n*i+ tid]); //zliczanie 1
+        //kolumnowe ulozenie codes - coalescing
     }
 
     for(int i = 0;i<ones;i++){
@@ -107,22 +131,22 @@ __global__ void FindPairsGPU(Codes codes, GPUTrie trie){
         skip_first = true;
 
         if(i == 0){
-            skip_first = false;
+            skip_first = false; // w pierwszej iteracji nie pomijamy pierwszej 1
         }
      
-        for(int j = segment_start;j<l;j++){
+        for(long j = segment_start;j<l;j++){
             mask = start_mask;
             num = codes.code[n*j + tid];
 
-            if(j == l-1){
+            if(j == l-1){ //w ostatnim segmencie bedzie mniej niz SEGMENT_SIZE bitow do analizowania
                 bound = r;
             }else{
                 bound = SEGMENT_SIZE;
             }
             
             k = 0;
-            if(first_iter){
-                k = bit_start;
+            if(first_iter){ // na poczatku kazdej nowej iteracji jestesmy prawdopodonie w srodku jakiegos segmentu
+                k = bit_start; // dlatego nalezy to inaczej obsluzyc
                 first_iter = false;
                 mask >>=k;
             }
@@ -139,17 +163,17 @@ __global__ void FindPairsGPU(Codes codes, GPUTrie trie){
                         changed_path = true;
                     }
                 }else{
-                    bit >>= (SEGMENT_SIZE -k -1);
+                    bit >>= (SEGMENT_SIZE -k -1); // wyciagamy bit, zeby wiedziec czy to 1 czy 0
                 }
 
                 cur = trie.next[bit*node_count + cur];
                 
-                if(cur == -1){
+                if(cur == -1){ // jesli trafimy na lisc nieodpowiadajacy zadnemu kodowi to nalezy przerwac iteracje
                     break;
                 }
 
                 if(!changed_path){
-                    cached_path = cur;
+                    cached_path = cur; //zapamietywanie sciezki
                     bit_start = (k+1)%bound;
                 }
             }
@@ -165,9 +189,10 @@ __global__ void FindPairsGPU(Codes codes, GPUTrie trie){
 
         if(cur != -1 && changed_path){
             id = trie.id[cur];
-            codes.pair_count[tid]+=codes.count[id]; 
+            codes.pair_count[tid]+=codes.count[id]; //dodajemy tyle par ile istnieje duplikatow
 
-            if(log_pairs){
+            if(log_pairs){ //zapisywanie pary w przypadku opcji -v
+                //kernel znajduje kazda pare tylko raz, oznacza to ze kazda para zostanie wyswietlona tylko raz
                 if(codes.next_pair_pos[tid] < PAIRS_TO_SHOW){
                     codes.pair_id[n*codes.next_pair_pos[tid] + tid] = id;
                     codes.next_pair_pos[tid]++;
@@ -186,6 +211,8 @@ void FreeTrie(GPUTrie* trie){
 }
 
 void SolveGPU(Codes* codes, GPUTrie* trie,bool log_pairs){
+
+    //funkcja wykonujaca pomiary i alokujaca pamiec na karcie
 
     cudaEvent_t start;
     cudaEvent_t end;
@@ -416,7 +443,7 @@ void SolveGPU(Codes* codes, GPUTrie* trie,bool log_pairs){
     }
     
     
-    count = thrust::reduce(thrust::device,d_pair_count, d_pair_count + n, (long long)0);
+    count = thrust::reduce(thrust::device,d_pair_count, d_pair_count + n, (long long)0); //sumowanie wszystkich par za pomoca thrust
 
 	printf("Number of pairs found on GPU : %lld\n",count);
 

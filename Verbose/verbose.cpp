@@ -4,6 +4,8 @@
 
 void PrintBinary(Codes* codes, long id){
 
+    //funkcja wypisujaca na stdout kod o danym id w postaci liczby binarnej
+
     long n = codes->n;
     long l = codes->l;
     long r = codes->remainder;

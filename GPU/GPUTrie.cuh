@@ -7,10 +7,10 @@
 #define MAX_THREADS_PER_BLOCK 1024
 
 
-struct GPUTrie{
-	long* next;
-    long* id;
-    long node_count;
+struct GPUTrie{ //struktura drzewa trie, zoptymalizowana pod algorytm na gpu
+	long* next; //id lisci danego wierzcholka drzewa, pierwsza polowa to id lisci '0', druga polowa to id lisci '1'
+    long* id; //id wierzcholka na i-tej pozycji
+    long node_count; //calkowita ilosc wierzcholkow w drzewie
 };
 
 typedef struct GPUTrie GPUTrie;

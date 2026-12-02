@@ -6,7 +6,6 @@
 #include <time.h>
 #include "CPU/CPUTrie.hpp"
 #include "GPU/GPUTrie.cuh"
-#include "GPU/GPUExtra.cuh"
 
 using namespace std;
 
@@ -20,8 +19,8 @@ void usage()
 int main(int argc, char* argv[]) {
 	
 	FILE *file;
-	int on_which = NOT_SET;
-	int output_type = NOT_SET;
+	int on_which = NOT_SET; // zmienna decydujaca czy obliczenia powinny byc wykonywane na gpu i cpu, czy tylko na gpu
+	int output_type = NOT_SET; // zmienna decydujaca czy powinny byc wyswietlane znalezione
 	Codes* codes;
 	float start,end;
 	long node_count = 0;
@@ -70,7 +69,7 @@ int main(int argc, char* argv[]) {
 
 	start = (float)clock()/CLOCKS_PER_SEC;
 
-	codes = ReadInput(file);
+	codes = ReadInput(file); //funkcja odczytujaca plik wejsciowy, wiecej w InputReading/inputReading.cpp
 
 	end = (float)clock()/CLOCKS_PER_SEC;
 
@@ -80,24 +79,25 @@ int main(int argc, char* argv[]) {
 		ERR("fclose");
 	}
 
+	printf("n = %ld\n",codes->n);
+	printf("l = %ld\n",(codes->l-1)*SEGMENT_SIZE + codes->remainder)
+
 	start = (float)clock()/CLOCKS_PER_SEC;
-    CPUTrie *trie = CreateTrieCPU(codes,&node_count);
+    CPUTrie *trie = CreateTrieCPU(codes,&node_count); //tworzenie struktury drzewa trie
     end = (float)clock()/CLOCKS_PER_SEC;
     printf("Building Trie on CPU : %f seconds\n",end-start);
 
 	log_pairs = output_type == VERBOSE_OUTPUT;
 	
 	if(on_which == ON_BOTH)
-		SolveCPU(codes,trie,log_pairs);	
+		SolveCPU(codes,trie,log_pairs);	//funkcja szukajaca par, zaimplementowana na cpu wiecej w CPU/CPUTrie.cpp
 		
 	start = (float)clock()/CLOCKS_PER_SEC;
 	GPUTrie* gtrie = CreateTrieGPU(trie,node_count);
 	end = (float)clock()/CLOCKS_PER_SEC;
  	printf("Converting Trie to a GPU friendly Trie on CPU : %f seconds\n",end-start);
 
-	SolveGPU(codes,gtrie,log_pairs);
-
-	SolveExtra(codes);
+	SolveGPU(codes,gtrie,log_pairs); //funkcja szukajaca par, zaimplementowana na gpu wiecej w GPU/GPUTrie.cpp
 
 	FreeTrie(gtrie);
 	FreeTrie(trie);

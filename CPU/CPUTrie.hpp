@@ -2,9 +2,9 @@
 
 #include "../global.hpp"
 
-struct CPUTrie{
+struct CPUTrie{ //struktura drzewa trie, bardzo primitywna, niezbyt dobra dla gpu
 	struct CPUTrie *next[2];
-    long id;   
+    long id; //id wierzcholka odpowiadajacemu kodowi z Codes, tylko liscie maja id, reszta wierzcholkow ma wartosc -1
 };
 
 typedef struct CPUTrie CPUTrie;

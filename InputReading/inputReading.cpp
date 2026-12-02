@@ -4,6 +4,9 @@
 
 Codes *ReadInput(FILE* input){
 
+    //funkcja odczytujaca plik wejsciowy i tworzaca strukture opisanja w global.hpp
+    //nie dzieje sie tu nic ciekawego
+
     char buf[MAX];
     int comma = -1;
     int pos = 0;
@@ -70,18 +73,6 @@ Codes *ReadInput(FILE* input){
     if(codes->next_pair_pos == NULL)
         ERR("malloc");
 
-    if(codes->code == NULL)
-        ERR("malloc");
-
-    if(codes->pair_count == NULL)
-        ERR("malloc");
-
-    if(codes->marked_for_deletion == NULL)
-        ERR("malloc");
-
-    if(codes->count== NULL)
-        ERR("malloc");
-
 
     for(int i = 0;i<n;i++){
         
@@ -106,8 +97,8 @@ Codes *ReadInput(FILE* input){
         if(fread(buf,1,(size_t)remainder,input)!= (size_t)remainder)
             ERR("fread");
 
-        for(size_t j = remainder;j<SEGMENT_SIZE;j++){
-            buf[j] = '0';
+        for(size_t j = remainder;j<SEGMENT_SIZE;j++){ 
+            buf[j] = '0'; // ostatni segment jest wypelniany od ostaniego znaku do najmniej znaczacego bitu
         }
 
         buf[SEGMENT_SIZE] = 0;

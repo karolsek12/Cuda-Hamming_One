@@ -6,6 +6,9 @@
 #include "../Verbose/verbose.hpp"
 
 CPUTrie* MallocNode(long* node_count){
+    //alokacja oraz inicjalizacja wierzcholka
+    //przy kazdej alokacji zwiekszany jest node_count - ilosc wierzcholkow
+    //jest to bardzo wazne przy tworzeniu drzewa na GPU
     CPUTrie *node = (CPUTrie*)malloc(sizeof(CPUTrie));
 
     if(node == NULL){
@@ -21,6 +24,12 @@ CPUTrie* MallocNode(long* node_count){
 }
 
 CPUTrie* CreateTrieCPU(Codes* codes,long* node_count){
+
+    //funkcja tworzaca trie dla implementacji na cpu
+    //przechodzimy po drzewie kazdym kodem, jesli trafiamy na NULL to tworzymy nowy wierzcholek
+    
+    //dzieku takiemu podejsciu mozna latwo zidentyfikowac duplikaty
+    //nie trafimy na zaden NULL - kod jest duplikatem
 
     CPUTrie *trie = MallocNode(node_count);
     trie->id = -1;
@@ -56,12 +65,11 @@ CPUTrie* CreateTrieCPU(Codes* codes,long* node_count){
             }
             
         }
-        if(cur->id != -1){
-            codes->marked_for_deletion[cur->id]=1;
-            codes->count[i] += codes->count[cur->id];  
-
+        if(cur->id != -1){ // trafilismy na lisc nalezacy do innego kodu, oznacza to ze istnieje duplikat
+            codes->marked_for_deletion[cur->id]=1; //oznaczamy kod jako duplikat
+            codes->count[i] += codes->count[cur->id];  //zwiekszamy licznosc kodu zduplikowanego
         }else{
-            codes->count[i] = 1;
+            codes->count[i] = 1;// w p.p. nie znalezlismy zadnego duplikatu, licznosc kodu to 1
         }
 
         cur->id = i; 
@@ -73,6 +81,15 @@ CPUTrie* CreateTrieCPU(Codes* codes,long* node_count){
 
 template <bool log_pairs>
 void FindPairsCPU(Codes* codes,CPUTrie* trie){
+
+    //funkcja zliczajaca pary
+    //jest troszke mniej zoptymalizowana niz wersja na GPU
+    //najwazniejsza roznica jest fakt, ze funkcja znajduje kazda pare dwukrotnie
+    //oznacza to ze koncowy wynik nalezy podzielic przez 2
+    //dodatkowo w przypadku opcji -v, jesli zostanie wyswietlona para (a,b), to moze byc tez wyswietlona para (b,a)
+
+    //funkcja dziala prawie identycznie do tej na gpu
+    //roznice to zmiana trasy dla kazdego znaku oraz niezapisywanie poprzednich sciezek
 
     long n = codes->n;
     long l = codes->l;
@@ -153,6 +170,9 @@ void FreeTrie(CPUTrie* trie){
 
 void SolveCPU(Codes* codes, CPUTrie* trie,bool log_pairs){
 
+    //funkcja wywolujaca wlasciwa funkcje
+    //takze mierzy czas
+
     float start,end;
     long long count = 0;
     
@@ -177,8 +197,8 @@ void SolveCPU(Codes* codes, CPUTrie* trie,bool log_pairs){
 
 }
 
-void WipePairs(Codes* codes){
-
+void WipePairs(Codes* codes){ 
+    //usuwanie znalezionych par, dowod poprawnego dzialania algorytmu na GPU
     for(int i = 0;i<codes->n;i++){
 		codes->pair_count[i] = 0;
         codes->next_pair_pos[i] = 0;

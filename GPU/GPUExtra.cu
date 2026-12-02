@@ -5,6 +5,10 @@
 #include "../Verbose/verbose.hpp"
 #include <thrust/execution_policy.h>
 
+// proba implementacji Algorytmu2 z dokumentacji wstepnej, teoretycznie dziala poprawnie, ale jest piekielnie wolna
+// prosze ignorowac, "proof of concept"
+
+
 __global__ void CheckNeighbour(Codes codes){
 
     long tid = blockIdx.x * blockDim.x + threadIdx.x;
@@ -393,5 +397,5 @@ void SolveExtra(Codes* codes){
     printf("%lld\n",count);
 
     ERROR:
-    printf("wahoo\n");
+    printf("to do\n");
 }

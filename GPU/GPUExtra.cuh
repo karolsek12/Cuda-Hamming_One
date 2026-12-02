@@ -5,6 +5,10 @@
 
 #define MAX_THREADS_PER_BLOCK 1024
 
+// proba implementacji Algorytmu2 z dokumentacji wstepnej, teoretycznie dziala poprawnie, ale jest piekielnie wolna
+// prosze ignorowac, "proof of concept"
+
+
 struct GPUExtra{
 
     int *i_up;
