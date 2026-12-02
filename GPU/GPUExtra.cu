@@ -390,6 +390,7 @@ void SolveExtra(Codes* codes){
     for(int i = 0;i<codes->n;i++){
 		count += codes->pair_count[i];
 	}
+    printf("%llu\n",count);
 
     ERROR:
     printf("wahoo\n");
