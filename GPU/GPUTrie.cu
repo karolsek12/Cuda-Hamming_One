@@ -125,14 +125,17 @@ __global__ void FindPairsGPU(Codes codes, GPUTrie trie){
             for(;k<bound;k++){
                 bit = num & mask;
                 mask >>=1;
-                if(bit != 0 && !changed_path && !skip_first){
-                    bit = 0;
-                    changed_path = true;
-                    skip_first = false;
+
+                if(bit!= 0 && !changed_path){
+                    if(skip_first){
+                        skip_first = false;
+                    }else{
+                        bit = 0;
+                        changed_path = true;
+                    }
                 }else{
                     bit >>= (SEGMENT_SIZE -k -1);
                 }
-
 
                 cur = trie.next[bit*node_count + cur];
                 
