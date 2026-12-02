@@ -274,13 +274,13 @@ void SolveExtra(Codes* codes){
 	}
 
     for(int i = 0;i<10;i++){
-        PrintBinary(d_codes,i);
+        PrintBinary(&d_codes,i);
         printf("\n");
     }
     printf("\n");
 
     for(int i = 0;i<10;i++){
-        PrintBinary(d_codes_copy,i);
+        PrintBinary(&d_codes_copy,i);
         printf("\n");
     }
     printf("\n");
