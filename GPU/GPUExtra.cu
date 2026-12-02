@@ -5,9 +5,94 @@
 #include "../Verbose/verbose.hpp"
 #include <thrust/execution_policy.h>
 
+__global__ void CheckNeighbour(Codes codes){
+
+    long tid = blockIdx.x * blockDim.x + threadIdx.x;
+    long n = extra.codes.n;
+    long l = extra.codes.l;
+    unsigned long long mask = (long long unsigned)1 << (SEGMENT_SIZE -1);
+
+    if(tid >=n-1)
+        return;
+
+    mask >>= extra.codes.remainder;
+    
+    if((mask & extra.codes[n*(l-1) + tid]) == (mask & extra.codes[n*(l-1) + tid+1] ))
+        return;
+
+    for(int i = 0;i<l-1;i++){
+        if(extra.codes[n*i + tid] != extra.codes[n*i + tid+1])
+            return;    
+    }
+
+    mask = (~0) << (SEGMENT_SIZE - extra.codes.remainder + 1);
+
+    if((mask & extra.codes[n*(l-1) + tid]) != (mask & extra.codes[n*(l-1) + tid+1] ))
+        return;
+
+    extra.pair_count[tid]++;
+
+}
+
+__global__ void TransposeCode(Codes codes,int bit){
+
+    long tid = blockIdx.x * blockDim.x + threadIdx.x;
+    long n = extra.codes.n;
+    long l = extra.codes.l;
+    unsigned long long num;
+    unsigned long long mask = 1;
+    unsigned long long bit_to_take;
+    unsigned long long bound;
+    unsigned long long k;
+    unsigned long long next_bit;
+    long long unsigned start_mask = (long long unsigned)1 << (SEGMENT_SIZE -1);
+    unsigned long long carry;
+    unsigned long long changed;
+    unsigned long long before;
+    unsigned long long after;
+
+    if(bit == 0)
+        return;
+
+    if(tid>=n)
+        return;
+
+    bit += SEGMENT_SIZE - codes.remainder;
+    int segment_num = l - 1 - bit /SEGMENT_SIZE;
+    int inner_bit = bit - segment_num*SEGMENT_SIZE;
+
+    bit_to_take = (1>>inner_bit) & codes.code[n*segment_num + tid];
+    bit_to_take >>= (SEGMENT_SIZE -1 - inner_bit);
+
+
+    for(int i = segment_num;i<l;i++){
+        num = codes.code[n*i + tid];
+        if(i < l -1){
+            carry = codes.code[n*(i+1) + tid] & (1 << (SEGMENT_SIZE -1));
+            carry >>= (SEGMENT_SIZE -1 );
+        }else{
+            carry = bit_to_take;
+        }
+
+        if(i == l-1)
+            carry <<= (SEGMENT_SIZE - codes.remainder);
+
+        if(i == segment_num){
+            before = num & ((~0) << (SEGMENT_SIZE -inner_bit));
+            after = num & ((~0) >> (inner_bit+1))
+            after <<= 1;
+            changed = before | after | carry;
+        }else{
+            changed = (num << 1);
+            changed |= carry;
+        }
+
+        codes.code[n*i + tid] = changed;
+    }
 
 
 
+}
 
 __global__ void PrepareData(GPUExtra extra, int bit,bool use_copy){
 
@@ -75,7 +160,6 @@ __global__ void Permute(GPUExtra extra,bool use_copy){
     }
 }
 
-
 void Split(GPUExtra extra, int bit_num,bool use_copy,int threads_per_block, int blocks){
 
     long n = extra.codes.n;
@@ -96,6 +180,31 @@ void RadixSortGPU(GPUExtra extra,int threads_per_block, int blocks){
         use_copy^=true;
     }
 }
+
+void FindPairsExtra(GPUExtra extra,int threads_per_block, int blocks){
+
+    long l = extra.codes.l;
+    int full = SEGMENT_SIZE*(l-1) + extra.codes.remainder; 
+    Codes temp;
+
+    for(int i = 0;i<full;i++){
+
+        TransposeCode<<<blocks,threads_per_block>>>(extra.codes,i);
+        cudaDeviceSynchronize();
+        RadixSortGPU(extra,threads_per_block,blocks);
+        cudaDeviceSynchronize();
+        if(l%2 != 0){
+            temp = extra.codes;
+            extra.codes = extra.codes_copy;
+            extra.codes_copy = temp;
+        }
+
+        CheckNeighbour<<<blocks,threads_per_block>>>(extra.codes);
+        cudaDeviceSynchronize();
+    }
+    
+}
+
 
 
 void SolveExtra(Codes* codes){
@@ -251,7 +360,7 @@ void SolveExtra(Codes* codes){
         }
     }
 
-    RadixSortGPU(extra,threads_per_block,blocks);
+    FindPairsExtra(extra,threads_per_block,blocks);
 
     cudaStatus= cudaGetLastError();
     if(cudaStatus != cudaSuccess){
@@ -265,34 +374,22 @@ void SolveExtra(Codes* codes){
 		goto ERROR;
 	}
 
-    cudaStatus = cudaMemcpy(codes->code, d_codes.code, sizeof(unsigned long long )*n*l,cudaMemcpyDeviceToHost);
-    if (cudaStatus != cudaSuccess)
-	{
-        fprintf(stderr,"cudaMemcpy error");
-		goto ERROR;
-	}
-
-
-    for(int i = 0;i<8;i++){
-        PrintBinary(codes,i);
-        printf("\n");
+    if(l%2 == 0){
+        cudaStatus = cudaMemcpy(codes->code, d_codes.code, sizeof(unsigned long long )*n*l,cudaMemcpyDeviceToHost);
+        if (cudaStatus != cudaSuccess)
+	    {
+            fprintf(stderr,"cudaMemcpy error");
+		    goto ERROR;
+	    }
+    }else{
+        cudaStatus = cudaMemcpy(codes->code, d_codes_copy.code, sizeof(unsigned long long )*n*l,cudaMemcpyDeviceToHost);
+        if (cudaStatus != cudaSuccess)
+	    {
+            fprintf(stderr,"cudaMemcpy error");
+		    goto ERROR;
+	    }
     }
-    printf("\n");
-
-    cudaStatus = cudaMemcpy(codes->code, d_codes_copy.code, sizeof(unsigned long long )*n*l,cudaMemcpyDeviceToHost);
-    if (cudaStatus != cudaSuccess)
-	{
-        fprintf(stderr,"cudaMemcpy error");
-		goto ERROR;
-	}
-
-    for(int i = 0;i<8;i++){
-        PrintBinary(codes,i);
-        printf("\n");
-    }
-    printf("\n");
 
 
     ERROR:
-        printf("woohoo\n");
 }
