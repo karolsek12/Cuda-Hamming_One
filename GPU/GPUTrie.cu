@@ -126,7 +126,7 @@ __global__ void FindPairsGPU(Codes codes, GPUTrie trie){
 
                 if(!changed_path){
                     cached_path = cur;
-                    bit_start = k;
+                    bit_start = (k+1)%SEGMENT_SIZE;
                 }
             }
             
