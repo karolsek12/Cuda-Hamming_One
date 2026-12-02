@@ -4,9 +4,9 @@ NVCC := nvcc
 CXXFLAGS := -Wall -Wextra -Wpedantic
 NVCCFLAGS := -Xcompiler "-Wall -Wextra"
 
-SRC := main.cpp InputReading/inputReading.cpp CPU/CPUTrie.cpp GPU/GPUTrie.cpp Verbose/verbose.cpp
+SRC := main.cpp InputReading/inputReading.cpp CPU/CPUTrie.cpp GPU/GPUTrie.cu Verbose/verbose.cpp GPU/GPUExtra.cu
 OBJ := $(SRC:.cpp=.o)
-CU_OBJ := GPU/GPUTrie.o
+CU_OBJ := GPU/GPUTrie.o GPU/GPUExtra.o
 
 TARGET := HammingOne
 

@@ -6,6 +6,7 @@
 #include <time.h>
 #include "CPU/CPUTrie.hpp"
 #include "GPU/GPUTrie.cuh"
+#include "GPU/GPUExtra.cuh"
 
 using namespace std;
 
