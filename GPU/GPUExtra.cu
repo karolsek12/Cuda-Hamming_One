@@ -15,7 +15,7 @@ __global__ void CheckNeighbour(Codes codes){
     if(tid >=n-1)
         return;
 
-    mask >>= codes.remainder;
+    mask >>= (codes.remainder-1);
     
     if((mask & codes.code[n*(l-1) + tid]) == (mask & codes.code[n*(l-1) + tid+1] ))
         return;
@@ -54,9 +54,9 @@ __global__ void TransposeCode(Codes codes,int bit){
 
     bit += SEGMENT_SIZE - codes.remainder;
     int segment_num = l - 1 - bit /SEGMENT_SIZE;
-    int inner_bit = bit - segment_num*SEGMENT_SIZE;
+    int inner_bit = bit % SEGMENT_SIZE;
 
-    bit_to_take = (1>>inner_bit) & codes.code[n*segment_num + tid];
+    bit_to_take = (codes.code[n*segment_num + tid] >>inner_bit) & (unsigned long long)1;
     bit_to_take >>= (SEGMENT_SIZE -1 - inner_bit);
 
 
@@ -188,7 +188,7 @@ void FindPairsExtra(GPUExtra extra,int threads_per_block, int blocks){
         cudaDeviceSynchronize();
         RadixSortGPU(extra,threads_per_block,blocks);
         cudaDeviceSynchronize();
-        if(l%2 != 0){
+        if(full%2 != 0){
             temp = extra.codes;
             extra.codes = extra.codes_copy;
             extra.codes_copy = temp;
@@ -370,7 +370,7 @@ void SolveExtra(Codes* codes){
 		goto ERROR;
 	}
 
-    if( codes->remainder %2 == 0){
+    if(codes->remainder %2 == 0){
         cudaStatus = cudaMemcpy(codes->pair_count, d_codes.pair_count, sizeof(long)*n,cudaMemcpyDeviceToHost);
         if (cudaStatus != cudaSuccess)
 	    {
