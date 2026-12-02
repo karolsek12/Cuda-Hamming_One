@@ -124,6 +124,8 @@ __global__ void FindPairsGPU(Codes codes, GPUTrie trie){
                 if(bit != 0 && j*SEGMENT_SIZE +k == change){
                     bit = 0;
                     changed_path = true;
+                }else{
+                    bit = 1;
                 }
 
 
