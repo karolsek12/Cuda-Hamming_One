@@ -75,13 +75,11 @@ __global__ void Permute(GPUExtra extra,bool use_copy){
 
 void Split(GPUExtra extra, int bit_num,bool use_copy,int threads_per_block, int blocks){
 
-    printf("got here 1\n");
     long n = extra.codes.n;
     PrepareData<<<blocks,threads_per_block>>>(extra,bit_num,use_copy);
     thrust::exclusive_scan(thrust::device,extra.neg_flag,extra.neg_flag + n,extra.i_down);
     thrust::inclusive_scan(thrust::device,extra.rev_flag,extra.rev_flag + n,extra.i_up);
     Permute<<<blocks,threads_per_block>>>(extra,use_copy);
-     printf("got here 2\n");
 }
 
 
@@ -264,6 +262,7 @@ void SolveExtra(Codes* codes){
 		goto ERROR;
 	}
 
+    printf("got here");
     for(int i = 0;i<10;i++){
         PrintBinary(&d_codes,i);
         printf("\n");
