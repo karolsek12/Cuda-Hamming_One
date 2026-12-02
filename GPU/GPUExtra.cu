@@ -73,7 +73,7 @@ __global__ void TransposeCode(Codes codes,int bit){
             carry <<= (SEGMENT_SIZE - codes.remainder);
 
         if(i == segment_num){
-            before = num & ~(~(unsigned long long)0 >> (SEGMENT_SIZE -inner_bit));
+            before = num & ~((~(unsigned long long)0) >> (SEGMENT_SIZE -1-inner_bit));
             after = num & ~(~(unsigned long long)0) << (inner_bit);
             after <<= 1;
             changed = before | after | carry;
