@@ -56,8 +56,8 @@ __global__ void TransposeCode(Codes codes,int bit){
     int segment_num = l - 1 - bit /SEGMENT_SIZE;
     int inner_bit = bit % SEGMENT_SIZE;
 
-    bit_to_take = (codes.code[n*segment_num + tid] >>inner_bit) & (unsigned long long)1;
-    bit_to_take >>= (SEGMENT_SIZE -1 - inner_bit);
+    bit_to_take = (((unsigned long long)1 << inner_bit)& codes.code[segment_num + tid]);
+    bit_to_take >>= inner_bit;
 
 
     for(int i = segment_num;i<l;i++){
@@ -73,8 +73,8 @@ __global__ void TransposeCode(Codes codes,int bit){
             carry <<= (SEGMENT_SIZE - codes.remainder);
 
         if(i == segment_num){
-            before = num & ((~0) << (SEGMENT_SIZE -inner_bit));
-            after = num & ((~0) >> (inner_bit+1));
+            before = num & ~(~(unsigned long long)0 >> (SEGMENT_SIZE -inner_bit));
+            after = num & ~(~(unsigned long long)0) << (inner_bit);
             after <<= 1;
             changed = before | after | carry;
         }else{
