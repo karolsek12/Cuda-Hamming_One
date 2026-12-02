@@ -85,6 +85,7 @@ __global__ void FindPairsGPU(Codes codes, GPUTrie trie){
     int bit_start = 0;
     bool changed_path = false;
     bool first_iter;
+    bool skip_first;
     long unsigned int k;
 
 
@@ -103,6 +104,7 @@ __global__ void FindPairsGPU(Codes codes, GPUTrie trie){
         cur = cached_path;
         changed_path = false;
         first_iter = true;
+        skip_first = true;
         
         for(int j = segment_start;j<l;j++){
             mask = start_mask;
@@ -123,9 +125,10 @@ __global__ void FindPairsGPU(Codes codes, GPUTrie trie){
             for(;k<bound;k++){
                 bit = num & mask;
                 mask >>=1;
-                if(bit != 0 && !changed_path){
+                if(bit != 0 && !changed_path && !skip_first){
                     bit = 0;
                     changed_path = true;
+                    skip_first = false;
                 }else{
                     bit >>= (SEGMENT_SIZE -k -1);
                 }
@@ -152,7 +155,7 @@ __global__ void FindPairsGPU(Codes codes, GPUTrie trie){
             }
         }
 
-        if(cur != -1){
+        if(cur != -1 && changed_path){
             id = trie.id[cur];
             codes.pair_count[tid]+=codes.count[id]; 
 
@@ -208,7 +211,7 @@ void SolveGPU(Codes* codes, GPUTrie* trie,bool log_pairs){
 
 
    
-    cudaStatus = cudaMalloc(&d_code, sizeof(long unsigned int)*n*l);
+    cudaStatus = cudaMalloc(&d_code, sizeof(long long unsigned )*n*l);
 	if (cudaStatus != cudaSuccess)
 	{
         fprintf(stderr, "cudaMalloc error");
