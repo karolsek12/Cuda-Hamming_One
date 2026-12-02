@@ -95,7 +95,7 @@ __global__ void FindPairsGPU(Codes codes, GPUTrie trie){
         return;
 
     for(int i = 0;i<l;i++){
-        ones += __popcll(codes.code[n*l+ tid])
+        ones += __popcll(codes.code[n*l+ tid]);
     }
 
     for(int i = 0;i<ones;i++){
