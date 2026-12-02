@@ -232,6 +232,7 @@ void SolveExtra(Codes* codes){
 
     int threads_per_block;
     int blocks;
+    long long count = 0;
 
     cudaStatus = cudaMalloc(&d_code, sizeof(long long unsigned)*n*l);
 	if (cudaStatus != cudaSuccess)
@@ -390,7 +391,6 @@ void SolveExtra(Codes* codes){
 	    }
     }
 
-    long long count = 0;
 
     for(int i = 0;i<codes->n;i++){
 		count += codes->pair_count[i];
