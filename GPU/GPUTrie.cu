@@ -87,6 +87,13 @@ __global__ void FindPairsGPU(Codes codes, GPUTrie trie){
     //w kolejnych iteracjach sciezka jest odtwarzana na podstawie poprzedniej podrozy
     //np. jesli w iteracji k, sciezka 'zmienila trase' na i-tej pozycji to w iteracji k+1 sciezka zaczyna sie od i-1 pozycji
 
+    //zapamietywanie sciezek oraz zmienianie tras tylko dla 1, bardzo zmniejsza mozliwosci na coalescing 
+    //oraz zwieksza dywergencje watkow, jednakze takie optymalizacje pozytywnie wplywaja na predkosc dzialania programu
+
+    //bez tych optymalizacji kernel trwal ~2s do 4s (testowane na gpunode3)
+    //obecnie kernel trwa < ~1s (testowane na gpunode3)
+
+
     //w dokumentacji wstepnej byl opisany pomysl wykonywania kernela dla kazdej pary n i k, gdzie k to moment zmiany trasy
     //powodowaloby to jednak kolizje w zapisie, implementacja dla samego n nie ma takiego problemu
 
