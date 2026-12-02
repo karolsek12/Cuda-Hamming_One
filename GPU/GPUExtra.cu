@@ -21,6 +21,8 @@ __global__ void PrepareData(GPUExtra extra, int bit,bool use_copy){
     if(tid>=n)
         return;
 
+    bit += SEGMENT_SIZE - extra.codes.remainder;
+
     int segment_num = bit /SEGMENT_SIZE;
     int inner_bit = bit - segment_num*SEGMENT_SIZE;
 
@@ -270,7 +272,7 @@ void SolveExtra(Codes* codes){
 	}
 
 
-    for(int i = 0;i<10;i++){
+    for(int i = 0;i<8;i++){
         PrintBinary(codes,i);
         printf("\n");
     }
@@ -283,7 +285,7 @@ void SolveExtra(Codes* codes){
 		goto ERROR;
 	}
 
-    for(int i = 0;i<10;i++){
+    for(int i = 0;i<8;i++){
         PrintBinary(codes,i);
         printf("\n");
     }

@@ -19,7 +19,7 @@ struct GPUExtra{
 
 typedef struct GPUExtra GPUExtra;
 
-__global__ void PrepareData(GPUExtra extra, int bit);
+__global__ void PrepareData(GPUExtra extra, int bit,bool use_copy);
 
 __global__ void Permute(GPUExtra extra,bool use_copy);
 
