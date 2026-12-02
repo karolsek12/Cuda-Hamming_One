@@ -284,7 +284,7 @@ void SolveExtra(Codes* codes){
 	}
 
     for(int i = 0;i<10;i++){
-        PrintBinary(code,i);
+        PrintBinary(codes,i);
         printf("\n");
     }
     printf("\n");
