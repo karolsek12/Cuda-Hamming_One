@@ -9,13 +9,14 @@
 
 
 
-__global__ void PrepareData(GPUExtra extra, int bit,bool use_copy){
+__global__ void PrepareData(GPUExtra extra, long long bit,bool use_copy){
 
     long tid = blockIdx.x * blockDim.x + threadIdx.x;
     long n = extra.codes.n;
     long l = extra.codes.l;
     unsigned long long num;
     unsigned long long mask = 1;
+    unsigned long long bit_to_take;
 
 
     if(tid>=n)
@@ -32,12 +33,12 @@ __global__ void PrepareData(GPUExtra extra, int bit,bool use_copy){
         num = extra.codes.code[n*(l-segment_num -1) + tid];
     }
     mask <<= inner_bit;
-    bit = num & mask;
-    bit >>= inner_bit;
+    bit_to_take = num & mask;
+    bit_to_take  >>= inner_bit;
 
-    extra.neg_flag[tid] = 1-bit;
-    extra.rev_flag[n-tid-1] = bit;
-    extra.flag[tid] = bit;
+    extra.neg_flag[tid] = 1-bit_to_take;
+    extra.rev_flag[n-tid-1] = bit_to_take;
+    extra.flag[tid] = bit_to_take;
 }
 
 __global__ void Permute(GPUExtra extra,bool use_copy){
