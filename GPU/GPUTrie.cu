@@ -150,7 +150,7 @@ __global__ void FindPairsGPU(Codes codes, GPUTrie trie){
             }
         }
 
-        if(cur != -1){
+        if(cur != -1 && changed_path){
             id = trie.id[cur];
             codes.pair_count[tid]+=codes.count[id]; 
 
