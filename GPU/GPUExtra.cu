@@ -25,7 +25,7 @@ __global__ void CheckNeighbour(Codes codes){
             return;    
     }
 
-    mask = (~0) << (SEGMENT_SIZE - codes.remainder + 1);
+    mask = ((~(unsigned long long)0) << (SEGMENT_SIZE - codes.remainder + 1));
 
     if((mask & codes.code[n*(l-1) + tid]) != (mask & codes.code[n*(l-1) + tid+1] ))
         return;
