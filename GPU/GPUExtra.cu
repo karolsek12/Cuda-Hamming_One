@@ -90,7 +90,7 @@ void RadixSortGPU(GPUExtra extra,int threads_per_block, int blocks){
     bool use_copy = false;
 
     for(int i = 0;i<full;i++){
-        Split(extra,i,use_copy threads_per_block, blocks);
+        Split(extra,i,use_copy,threads_per_block, blocks);
         use_copy^=true;
     }
 }
@@ -287,4 +287,5 @@ void SolveExtra(Codes* codes){
 
 
     ERROR:
+        printf("woohoo\n");
 }
