@@ -1,0 +1,28 @@
+#pragma once
+
+#include "../global.hpp"
+#include <cuda_runtime.h>
+
+#define MAX_THREADS_PER_BLOCK 1024
+
+struct GPUExtra{
+
+    int *i_up;
+    int *i_down;
+    int *flag;
+    int *rev_flag;
+    int *neg_flag;
+    Codes codes;
+    Codes codes_copy;
+
+};
+
+typedef struct GPUExtra GPUExtra;
+
+__global__ void PrepareData(GPUExtra extra, int bit);
+
+__global__ void Permute(GPUExtra extra,bool use_copy);
+
+void RadixSortGPU(GPUExtra extra,int threads_per_block, int blocks);
+
+void Split(GPUExtra extra,int bit_num,int threads_per_block, int blocks);
