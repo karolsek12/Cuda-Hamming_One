@@ -30,15 +30,15 @@ __global__ void CheckNeighbour(Codes codes){
     if((mask & codes.code[n*(l-1) + tid]) != (mask & codes.code[n*(l-1) + tid+1] ))
         return;
 
-    extra.pair_count[tid]++;
+    codes.pair_count[tid]++;
 
 }
 
 __global__ void TransposeCode(Codes codes,int bit){
 
     long tid = blockIdx.x * blockDim.x + threadIdx.x;
-    long n = extra.codes.n;
-    long l = extra.codes.l;
+    long n = codes.n;
+    long l = codes.l;
     unsigned long long num;
     unsigned long long mask = 1;
     unsigned long long bit_to_take;
@@ -68,7 +68,7 @@ __global__ void TransposeCode(Codes codes,int bit){
     for(int i = segment_num;i<l;i++){
         num = codes.code[n*i + tid];
         if(i < l -1){
-            carry = codes.code[n*(i+1) + tid] & (1 << (SEGMENT_SIZE -1));
+            carry = codes.code[n*(i+1) + tid] & ((unsigned long long)1 << (SEGMENT_SIZE -1));
             carry >>= (SEGMENT_SIZE -1 );
         }else{
             carry = bit_to_take;
