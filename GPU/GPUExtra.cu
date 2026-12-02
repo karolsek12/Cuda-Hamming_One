@@ -378,7 +378,7 @@ void SolveExtra(Codes* codes){
 		    goto ERROR;
 	    }
     }else{
-        cudaStatus = cudaMemcpy(codes->pair_count, d_codes.pair_count, sizeof(long)*n,cudaMemcpyDeviceToHost);
+        cudaStatus = cudaMemcpy(codes->pair_count, d_codes_copy.pair_count, sizeof(long)*n,cudaMemcpyDeviceToHost);
         if (cudaStatus != cudaSuccess)
 	    {
             fprintf(stderr,"cudaMemcpy error");
