@@ -85,6 +85,8 @@ __global__ void FindPairsGPU(Codes codes, GPUTrie trie){
     int segment_start = 0;
     int bit_start = 0;
     bool changed_path = false;
+    bool first_iter;
+    long unsigned int k;
 
 
     if(tid >= n){
@@ -97,6 +99,7 @@ __global__ void FindPairsGPU(Codes codes, GPUTrie trie){
 
         cur = cached_path;
         changed_path = false;
+        first_iter = true;
         
         for(int j = segment_start;j<l;j++){
             mask = start_mask;
@@ -109,7 +112,12 @@ __global__ void FindPairsGPU(Codes codes, GPUTrie trie){
             }
             
             mask >>=bit_start;
-            for(long unsigned int k = bit_start;k<bound;k++){
+            k = 0;
+            if(first_iter){
+                k = bit_start;
+                first_iter = false;
+            }
+            for(;k<bound;k++){
                 bit = num & mask;
                 mask >>=1;
                 if(bit != 0 && j*SEGMENT_SIZE +k == change){
