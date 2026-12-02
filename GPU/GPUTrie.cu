@@ -76,9 +76,8 @@ __global__ void FindPairsGPU(Codes codes, GPUTrie trie){
     long long unsigned num;
     long long unsigned mask;
     long long unsigned bit;
-    long unsigned int change;
+    int ones = 0;
     long id;
-    long unsigned int full = (l-1)*SEGMENT_SIZE + codes.remainder;
     long node_count = trie.node_count;
     long long unsigned start_mask = (long long unsigned)1 << (SEGMENT_SIZE -1);
     long cached_path = 0;
@@ -95,7 +94,11 @@ __global__ void FindPairsGPU(Codes codes, GPUTrie trie){
     if(codes.marked_for_deletion[tid])
         return;
 
-    for(change = 0;change<full;change++){
+    for(int i = 0;i<l;i++){
+        ones += __popcll(codes.code[n*l+ tid])
+    }
+
+    for(int i = 0;i<ones;i++){
 
         cur = cached_path;
         changed_path = false;
@@ -121,7 +124,7 @@ __global__ void FindPairsGPU(Codes codes, GPUTrie trie){
             for(;k<bound;k++){
                 bit = num & mask;
                 mask >>=1;
-                if(bit != 0 && j*SEGMENT_SIZE +k == change){
+                if(bit != 0 && !changed_path){
                     bit = 0;
                     changed_path = true;
                 }else{
@@ -150,7 +153,7 @@ __global__ void FindPairsGPU(Codes codes, GPUTrie trie){
             }
         }
 
-        if(cur != -1 && changed_path){
+        if(cur != -1){
             id = trie.id[cur];
             codes.pair_count[tid]+=codes.count[id]; 
 
