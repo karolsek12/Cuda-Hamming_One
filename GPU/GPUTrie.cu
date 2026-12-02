@@ -80,7 +80,7 @@ __global__ void FindPairsGPU(Codes codes, GPUTrie trie){
     long id;
     long unsigned int full = (l-1)*SEGMENT_SIZE + codes.remainder;
     long node_count = trie.node_count;
-    long long unsigned start_mask = (long long unsigned)1 << (SEGMENT_SIZE -1)
+    long long unsigned start_mask = (long long unsigned)1 << (SEGMENT_SIZE -1);
     int ones;
     long cached_path = 0;
     int segment_start = 0;
