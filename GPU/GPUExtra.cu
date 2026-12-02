@@ -40,12 +40,7 @@ __global__ void TransposeCode(Codes codes,int bit){
     long n = codes.n;
     long l = codes.l;
     unsigned long long num;
-    unsigned long long mask = 1;
     unsigned long long bit_to_take;
-    unsigned long long bound;
-    unsigned long long k;
-    unsigned long long next_bit;
-    long long unsigned start_mask = (long long unsigned)1 << (SEGMENT_SIZE -1);
     unsigned long long carry;
     unsigned long long changed;
     unsigned long long before;
