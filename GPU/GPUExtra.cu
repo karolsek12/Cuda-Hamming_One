@@ -44,8 +44,6 @@ __global__ void Permute(GPUExtra extra,bool use_copy){
     long n = extra.codes.n;
     long l = extra.codes.l;
     long index;
-    long unsigned r = extra.codes.remainder;
-    long unsigned bound = SEGMENT_SIZE;
     long long unsigned num;
 
     if(tid>=n)
@@ -121,8 +119,6 @@ void SolveExtra(Codes* codes){
 
     int threads_per_block;
     int blocks;
-
-    long long count = 0;
 
     cudaStatus = cudaMalloc(&d_code, sizeof(long long unsigned)*n*l);
 	if (cudaStatus != cudaSuccess)
