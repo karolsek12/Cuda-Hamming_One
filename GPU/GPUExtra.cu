@@ -74,11 +74,14 @@ __global__ void Permute(GPUExtra extra,bool use_copy){
 
 
 void Split(GPUExtra extra, int bit_num,bool use_copy,int threads_per_block, int blocks){
+
+    printf("got here 1\n");
     long n = extra.codes.n;
     PrepareData<<<blocks,threads_per_block>>>(extra,bit_num,use_copy);
     thrust::exclusive_scan(thrust::device,extra.neg_flag,extra.neg_flag + n,extra.i_down);
     thrust::inclusive_scan(thrust::device,extra.rev_flag,extra.rev_flag + n,extra.i_up);
     Permute<<<blocks,threads_per_block>>>(extra,use_copy);
+     printf("got here 2\n");
 }
 
 
@@ -184,14 +187,6 @@ void SolveExtra(Codes* codes){
 	}
 
     cudaStatus = cudaMemcpy(d_code, codes->code , sizeof(long long unsigned)*n*l,cudaMemcpyHostToDevice);
-    if (cudaStatus != cudaSuccess)
-	{
-        fprintf(stderr,"cudaMemcpy error");
-		goto ERROR;
-	}
-
-
-    cudaStatus = cudaMemcpy(d_pair_count, codes->pair_count , sizeof(long)*n,cudaMemcpyHostToDevice);
     if (cudaStatus != cudaSuccess)
 	{
         fprintf(stderr,"cudaMemcpy error");
