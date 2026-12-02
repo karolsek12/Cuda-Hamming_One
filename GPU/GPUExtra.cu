@@ -370,7 +370,7 @@ void SolveExtra(Codes* codes){
 		goto ERROR;
 	}
 
-    if(l%2 == 0){
+    if( codes->remainder %2 == 0){
         cudaStatus = cudaMemcpy(codes->pair_count, d_codes.pair_count, sizeof(long)*n,cudaMemcpyDeviceToHost);
         if (cudaStatus != cudaSuccess)
 	    {
@@ -390,7 +390,7 @@ void SolveExtra(Codes* codes){
     for(int i = 0;i<codes->n;i++){
 		count += codes->pair_count[i];
 	}
-    printf("%llu\n",count);
+    printf("%lld\n",count);
 
     ERROR:
     printf("wahoo\n");
