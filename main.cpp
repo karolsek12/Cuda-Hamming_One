@@ -80,7 +80,7 @@ int main(int argc, char* argv[]) {
 	}
 
 	printf("n = %ld\n",codes->n);
-	printf("l = %ld\n",(codes->l-1)*SEGMENT_SIZE + codes->remainder)
+	printf("l = %ld\n",(codes->l-1)*SEGMENT_SIZE + codes->remainder);
 
 	start = (float)clock()/CLOCKS_PER_SEC;
     CPUTrie *trie = CreateTrieCPU(codes,&node_count); //tworzenie struktury drzewa trie
