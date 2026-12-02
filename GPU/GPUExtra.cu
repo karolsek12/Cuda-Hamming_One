@@ -250,11 +250,13 @@ void SolveExtra(Codes* codes){
 
     RadixSortGPU(extra,threads_per_block,blocks);
 
+    printf("got here a1\n");
     cudaStatus= cudaGetLastError();
     if(cudaStatus != cudaSuccess){
         fprintf(stderr, "kernel error");
 		goto ERROR;
     }
+    printf("got here a2\n");
     cudaStatus = cudaDeviceSynchronize();
 	if (cudaStatus != cudaSuccess)
 	{
@@ -262,7 +264,7 @@ void SolveExtra(Codes* codes){
 		goto ERROR;
 	}
 
-    printf("got here");
+    printf("got here a3\n");
     for(int i = 0;i<10;i++){
         PrintBinary(&d_codes,i);
         printf("\n");
