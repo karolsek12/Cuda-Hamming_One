@@ -25,9 +25,9 @@ __global__ void PrepareData(GPUExtra extra, int bit,bool use_copy){
     int inner_bit = bit - segment_num*SEGMENT_SIZE;
 
     if(use_copy){
-        num = extra.codes_copy->code[n*(l-segment_num -1) + tid];
+        num = extra.codes_copy.code[n*(l-segment_num -1) + tid];
     }else{
-        num = extra.codes->code[n*(l-segment_num -1) + tid];
+        num = extra.codes.code[n*(l-segment_num -1) + tid];
     }
     mask <<= inner_bit;
     bit = num & mask;
@@ -90,7 +90,7 @@ void RadixSortGPU(GPUExtra extra,int threads_per_block, int blocks){
     bool use_copy = false;
 
     for(int i = 0;i<full;i++){
-        Split(extra,i, threads_per_block, blocks);
+        Split(extra,i,use_copy threads_per_block, blocks);
         use_copy^=true;
     }
 }
