@@ -111,12 +111,13 @@ __global__ void FindPairsGPU(Codes codes, GPUTrie trie){
                 bound = SEGMENT_SIZE;
             }
             
-            mask >>=bit_start;
+            
             k = 0;
             if(first_iter){
                 k = bit_start;
                 first_iter = false;
             }
+            mask >>=k;
             for(;k<bound;k++){
                 bit = num & mask;
                 mask >>=1;
