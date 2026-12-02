@@ -97,6 +97,8 @@ int main(int argc, char* argv[]) {
 
 	SolveGPU(codes,gtrie,log_pairs);
 
+	SolveExtra(codes);
+
 	FreeTrie(gtrie);
 	FreeTrie(trie);
 

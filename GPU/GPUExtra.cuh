@@ -25,4 +25,6 @@ __global__ void Permute(GPUExtra extra,bool use_copy);
 
 void RadixSortGPU(GPUExtra extra,int threads_per_block, int blocks);
 
-void Split(GPUExtra extra,int bit_num,int threads_per_block, int blocks);
+void Split(GPUExtra extra,int bit_num,bool use_copy,int threads_per_block, int blocks);
+
+void SolveExtra(Codes* codes);

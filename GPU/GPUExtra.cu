@@ -1,4 +1,4 @@
-#include "GPUTrie.cuh"
+#include "GPUExtra.cuh"
 #include <stdio.h>
 #include <stdlib.h>
 #include <cuda.h>
@@ -16,14 +16,13 @@ __global__ void PrepareData(GPUExtra extra, int bit,bool use_copy){
     long l = extra.codes->l;
     unsigned long long num;
     unsigned long long mask = 1;
-    unsigned long long bit;
 
 
     if(tid>=n)
         return;
 
     int segment_num = bit /SEGMENT_SIZE;
-    int inner_bit = bit - segment_num*SEGMENT_SIZE 
+    int inner_bit = bit - segment_num*SEGMENT_SIZE;
 
     if(use_copy){
         num = extra.codes_copy[n*(l-segment_num -1) + tid];
@@ -31,7 +30,7 @@ __global__ void PrepareData(GPUExtra extra, int bit,bool use_copy){
         num = extra.codes[n*(l-segment_num -1) + tid];
     }
     mask <<= inner_bit;
-    bit = num&mask;
+    bit = num & mask;
     bit >>= inner_bit;
 
     extra.neg_flag[tid] = 1-bit;
@@ -91,7 +90,7 @@ void RadixSortGPU(GPUExtra extra,int threads_per_block, int blocks){
     bool use_copy = false;
 
     for(int i = 0;i<full;i++){
-        Split(extra,i, threads_per_block, blocks));
+        Split(extra,i, threads_per_block, blocks);
         use_copy^=true;
     }
 }
@@ -211,7 +210,7 @@ void SolveExtra(Codes* codes){
 	}
 
 
-    cudaStatus = cudaMemset (d_pair_count, 0, sizeof(long)*n)
+    cudaStatus = cudaMemset (d_pair_count, 0, sizeof(long)*n);
     if (cudaStatus != cudaSuccess)
 	{
         fprintf(stderr,"cudaMemset error");
@@ -303,7 +302,7 @@ void PrintBinary(Codes* codes, long id){
 
     for(long i = 0;i<l;i++){
 
-        mask = (long)1 << (SEGMENT_SIZE -1);
+        mask = (long unsigned int)1 << (SEGMENT_SIZE -1);
         num = codes->code[n*i + id];
 
         if(i == l-1){
