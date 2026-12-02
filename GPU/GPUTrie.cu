@@ -144,7 +144,7 @@ __global__ void FindPairsGPU(Codes codes, GPUTrie trie){
             }
             
             if(!changed_path){
-                segment_start = j;
+                segment_start = j+1;
             }
         }
 
