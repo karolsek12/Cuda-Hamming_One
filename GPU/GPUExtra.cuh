@@ -21,7 +21,7 @@ typedef struct GPUExtra GPUExtra;
 
 __global__ void CheckNeighbour(Codes code);
 
-__global__ void TransposeCode(Codes codes,int bit)
+__global__ void TransposeCode(Codes codes,int bit);
 
 __global__ void PrepareData(GPUExtra extra, int bit,bool use_copy);
 
