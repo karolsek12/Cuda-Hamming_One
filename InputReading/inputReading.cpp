@@ -51,7 +51,7 @@ Codes *ReadInput(FILE* input){
     codes->l = real_l;
     codes->remainder = remainder;
 
-    codes->code = (long unsigned int*)malloc(sizeof(long unsigned int)*real_l*n);
+    codes->code = (long long unsigned*)malloc(sizeof(long long unsigned)*real_l*n);
     if(codes->code == NULL)
         ERR("malloc");
     codes->pair_count = (long*)malloc(sizeof(long)*n);

@@ -25,13 +25,13 @@ CPUTrie* CreateTrieCPU(Codes* codes,long* node_count){
     CPUTrie *trie = MallocNode(node_count);
     trie->id = -1;
     CPUTrie *cur;
-    int n = codes->n;
-    int l = codes->l;
-    long unsigned int r = codes->remainder;
-    long unsigned int bound = SEGMENT_SIZE;
-    long unsigned int num;
-    long unsigned int mask;
-    long unsigned int bit;
+    long n = codes->n;
+    long l = codes->l;
+    long unsigned r = codes->remainder;
+    long unsigned bound = SEGMENT_SIZE;
+    long long unsigned num;
+    long long unsigned mask;
+    long long unsigned bit;
     
     for(int i = 0;i<n;i++){
         cur = trie;

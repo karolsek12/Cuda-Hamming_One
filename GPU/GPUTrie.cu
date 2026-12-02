@@ -73,25 +73,34 @@ __global__ void FindPairsGPU(Codes codes, GPUTrie trie){
     long l = codes.l;
     long unsigned int r = codes.remainder;
     long unsigned int bound = SEGMENT_SIZE;
-    long unsigned int num;
-    long unsigned int mask;
-    long unsigned int bit;
+    long long unsigned num;
+    long long unsigned mask;
+    long long unsigned bit;
     long unsigned int change;
     long id;
     long unsigned int full = (l-1)*SEGMENT_SIZE + codes.remainder;
     long node_count = trie.node_count;
+    long long unsigned start_mask = (long long unsigned)1 << (SEGMENT_SIZE -1)
+    int ones;
+    long cached_path = 0;
+    int segment_start = 0;
+    int bit_start = 0;
+    bool changed_path = false;
+
 
     if(tid >= n){
         return;
     }
     if(codes.marked_for_deletion[tid])
         return;
-    
+
     for(change = 0;change<full;change++){
-        cur = 0;
+
+        cur = cached_path;
+        changed_path = false;
         
-        for(int j = 0;j<l;j++){
-            mask = (long unsigned int)1 << (SEGMENT_SIZE -1);
+        for(int j = segment_start;j<l;j++){
+            mask = start_mask;
             num = codes.code[n*j + tid];
 
             if(j == l-1){
@@ -99,19 +108,26 @@ __global__ void FindPairsGPU(Codes codes, GPUTrie trie){
             }else{
                 bound = SEGMENT_SIZE;
             }
+            
 
-            for(long unsigned int k = 0;k<bound;k++){
+            for(long unsigned int k = bit_start;k<bound;k++){
                 bit = num & mask;
                 mask >>=1;
-                bit >>= (SEGMENT_SIZE -k -1);
+                if(bit != 0 && j*SEGMENT_SIZE +k == change){
+                    bit = 0;
+                    changed_path = true;
+                }
 
-                if(j*SEGMENT_SIZE +k == change)
-                    bit = 1-bit;
 
                 cur = trie.next[bit*node_count + cur];
                 
                 if(cur == -1){
                     break;
+                }
+
+                if(!changed_path){
+                    cached_path = cur;
+                    bit_start = k;
                 }
             }
             
@@ -119,6 +135,9 @@ __global__ void FindPairsGPU(Codes codes, GPUTrie trie){
                 break;
             }
             
+            if(!changed_path){
+                segment_start = j;
+            }
         }
 
         if(cur != -1){
@@ -160,7 +179,7 @@ void SolveGPU(Codes* codes, GPUTrie* trie,bool log_pairs){
     Codes d_codes;
     GPUTrie d_trie;
 
-    long unsigned int* d_code;
+    long long unsigned* d_code;
 	long* d_pair_count;
 	long* d_count;
 	long* d_marked_for_deletion;
@@ -239,7 +258,7 @@ void SolveGPU(Codes* codes, GPUTrie* trie,bool log_pairs){
 	}
 
     cudaEventRecord(start, 0);
-    cudaStatus = cudaMemcpy(d_code, codes->code , sizeof(long unsigned int)*n*l,cudaMemcpyHostToDevice);
+    cudaStatus = cudaMemcpy(d_code, codes->code , sizeof(long long unsigned)*n*l,cudaMemcpyHostToDevice);
     if (cudaStatus != cudaSuccess)
 	{
         fprintf(stderr,"cudaMemcpy error");
@@ -375,7 +394,6 @@ void SolveGPU(Codes* codes, GPUTrie* trie,bool log_pairs){
     
     
     count = thrust::reduce(thrust::device,d_pair_count, d_pair_count + n, (long long)0);
-	count /=2;
 
 	printf("Number of pairs found on GPU : %lld\n",count);
 
