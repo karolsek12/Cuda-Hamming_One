@@ -8,26 +8,26 @@
 __global__ void CheckNeighbour(Codes codes){
 
     long tid = blockIdx.x * blockDim.x + threadIdx.x;
-    long n = extra.codes.n;
-    long l = extra.codes.l;
+    long n = codes.n;
+    long l = codes.l;
     unsigned long long mask = (long long unsigned)1 << (SEGMENT_SIZE -1);
 
     if(tid >=n-1)
         return;
 
-    mask >>= extra.codes.remainder;
+    mask >>= codes.remainder;
     
-    if((mask & extra.codes[n*(l-1) + tid]) == (mask & extra.codes[n*(l-1) + tid+1] ))
+    if((mask & codes.code[n*(l-1) + tid]) == (mask & codes.code[n*(l-1) + tid+1] ))
         return;
 
     for(int i = 0;i<l-1;i++){
-        if(extra.codes[n*i + tid] != extra.codes[n*i + tid+1])
+        if(codes.code[n*i + tid] != codes.code[n*i + tid+1])
             return;    
     }
 
-    mask = (~0) << (SEGMENT_SIZE - extra.codes.remainder + 1);
+    mask = (~0) << (SEGMENT_SIZE - codes.remainder + 1);
 
-    if((mask & extra.codes[n*(l-1) + tid]) != (mask & extra.codes[n*(l-1) + tid+1] ))
+    if((mask & codes.code[n*(l-1) + tid]) != (mask & codes.code[n*(l-1) + tid+1] ))
         return;
 
     extra.pair_count[tid]++;
@@ -375,14 +375,14 @@ void SolveExtra(Codes* codes){
 	}
 
     if(l%2 == 0){
-        cudaStatus = cudaMemcpy(codes->code, d_codes.code, sizeof(unsigned long long )*n*l,cudaMemcpyDeviceToHost);
+        cudaStatus = cudaMemcpy(codes->pair_count, d_codes.pair_count, sizeof(long)*n,cudaMemcpyDeviceToHost);
         if (cudaStatus != cudaSuccess)
 	    {
             fprintf(stderr,"cudaMemcpy error");
 		    goto ERROR;
 	    }
     }else{
-        cudaStatus = cudaMemcpy(codes->code, d_codes_copy.code, sizeof(unsigned long long )*n*l,cudaMemcpyDeviceToHost);
+        cudaStatus = cudaMemcpy(codes->pair_count, d_codes.pair_count, sizeof(long)*n,cudaMemcpyDeviceToHost);
         if (cudaStatus != cudaSuccess)
 	    {
             fprintf(stderr,"cudaMemcpy error");
@@ -390,6 +390,12 @@ void SolveExtra(Codes* codes){
 	    }
     }
 
+    long long count = 0;
+
+    for(int i = 0;i<codes->n;i++){
+		count += codes->pair_count[i];
+	}
 
     ERROR:
+    printf("wahoo\n");
 }
