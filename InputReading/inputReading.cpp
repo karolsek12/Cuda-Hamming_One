@@ -99,7 +99,7 @@ Codes *ReadInput(FILE* input){
             
             buf[SEGMENT_SIZE] = 0;
 
-            codes->code[n*j + i] = strtoul(buf,NULL,2);
+            codes->code[n*j + i] = strtoull(buf,NULL,2);
     
         }
 
@@ -112,7 +112,7 @@ Codes *ReadInput(FILE* input){
 
         buf[SEGMENT_SIZE] = 0;
 
-        codes->code[n*(real_l-1) + i] = strtoul(buf,NULL,2);
+        codes->code[n*(real_l-1) + i] = strtoull(buf,NULL,2);
     }
 
     return codes;
