@@ -9,7 +9,7 @@
 
 
 
-__global__ void PrepareData(GPUExtra extra, long long bit,bool use_copy){
+__global__ void PrepareData(GPUExtra extra, int bit,bool use_copy){
 
     long tid = blockIdx.x * blockDim.x + threadIdx.x;
     long n = extra.codes.n;
