@@ -33,4 +33,4 @@ void Split(GPUExtra extra,int bit_num,bool use_copy,int threads_per_block, int b
 
 void SolveExtra(Codes* codes);
 
-void FindPairsExtra(GPUExtra extra,int threads_per_block, int blocks
+void FindPairsExtra(GPUExtra extra,int threads_per_block, int blocks);
